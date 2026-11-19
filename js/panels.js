@@ -1,5 +1,5 @@
 /* ============================================================
-   Panels · tabs del aside, footer, sugerencias y drawer
+   Panels · tabs del aside, chats recientes, sugerencias e historial
    Papers: Gu (workflows), Kazemitabaar (supuestos), LightVA (task flow)
    ============================================================ */
 (function () {
@@ -474,20 +474,7 @@
     }
 
     /* ---------------- Footer / drawer / sugerencias ---------------- */
-    function renderFooter() {
-        const st = S.get();
-        const active = st.sessions.find((s) => s.active) || st.sessions[0];
-        return `
-            <button class="history-toggle" data-action="toggle-history" aria-expanded="${st.historyOpen}" aria-controls="history-drawer">
-                <span class="history-toggle-icon">${I.message(16)}</span>
-                <span><strong>Chats recientes</strong><small>Organizados por actividad</small></span>
-            </button>
-            <div class="history-current"><span>Sesión actual</span><strong>${active.title}</strong><small>${active.meta}</small></div>
-            <button class="history-open-btn" data-action="toggle-history">Ver chats ${I.arrowRight(15)}</button>
-        `;
-    }
-
-    function renderHistoryDrawer() {
+    function historyGroupsHtml() {
         const st = S.get();
         const groups = [
             { mode: 'writing', label: 'Redacción y escritura', icon: 'doc' },
@@ -497,58 +484,40 @@
         ];
         const currentMode = st.historyMode || st.mode;
         const orderedGroups = groups.slice().sort((a, b) => (a.mode === currentMode ? -1 : b.mode === currentMode ? 1 : 0));
+        return orderedGroups.map((group) => {
+            const sessions = st.sessions.filter((s) => s.mode === group.mode);
+            if (!sessions.length) return '';
+            return `
+                <section class="history-group ${group.mode === currentMode ? 'is-current' : ''}">
+                    <h3>${(I[group.icon] || I.doc)(14)} ${group.label}</h3>
+                    <div class="history-list">
+                        ${sessions.map((s) => `
+                            <button class="history-item ${s.active ? 'is-active' : ''}" data-action="select-session" data-session="${s.id}" ${s.active ? 'aria-current="true"' : ''}>
+                                <span class="history-item-main"><strong>${s.title}</strong><small>${s.active ? 'Chat actual · ' : ''}${s.meta}</small></span>
+                                <span class="history-item-device">${(I[s.device] || I.monitor)(13)} ${s.device === 'phone' ? 'Celular' : 'Laptop'}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </section>`;
+        }).join('');
+    }
+
+    /* Barra lateral izquierda: chats recientes agrupados por actividad (pantallas anchas) */
+    function renderChatSidebar() {
         return `
-            <div class="history-head">
-                <div><strong>Tus chats</strong><small>Elige una actividad para continuar</small></div>
-                <button class="icon-btn" data-action="close-history" aria-label="Cerrar chats">${I.close(18)}</button>
-            </div>
-            <div class="history-groups">
-                ${orderedGroups.map((group) => {
-                    const sessions = st.sessions.filter((s) => s.mode === group.mode);
-                    if (!sessions.length) return '';
-                    return `
-                        <section class="history-group ${group.mode === currentMode ? 'is-current' : ''}">
-                            <h3>${(I[group.icon] || I.doc)(14)} ${group.label}</h3>
-                            <div class="history-list">
-                                ${sessions.map((s) => `
-                                    <button class="history-item ${s.active ? 'is-active' : ''}" data-action="select-session" data-session="${s.id}">
-                                        <span class="history-item-main"><strong>${s.title}</strong><small>${s.meta}</small></span>
-                                        <span class="history-item-device">${(I[s.device] || I.monitor)(13)} ${s.device === 'phone' ? 'Celular' : 'Laptop'}</span>
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </section>`;
-                }).join('')}
-            </div>
+            <div class="sidebar-head"><strong>Chats recientes</strong><small>Elige una actividad para continuar</small></div>
+            <div class="history-groups">${historyGroupsHtml()}</div>
         `;
     }
 
-    function renderDrawer() {
-        const st = S.get();
+    /* Mismo contenido como panel deslizante (pantallas angostas) */
+    function renderHistoryDrawer() {
         return `
-            <div class="drawer-head">
-                <div class="brand">
-                    <span class="brand-mark">${I.sparkles(18)}</span>
-                    <span><strong>Tutor IA</strong><small>Inglés asistido</small></span>
-                </div>
-                <button class="icon-btn" data-action="close-drawer" aria-label="Cerrar menú">${I.close(18)}</button>
+            <div class="history-head">
+                <div><strong>Chats recientes</strong><small>Elige una actividad para continuar</small></div>
+                <button class="icon-btn" data-action="close-history" aria-label="Cerrar chats">${I.close(18)}</button>
             </div>
-            <p class="drawer-eyebrow">Selector de tareas y modos de práctica</p>
-            <div class="drawer-grid">
-                ${Object.keys(D.modes).map((key) => {
-                    const m = D.modes[key];
-                    return `
-                        <button class="drawer-mode ${st.mode === key ? 'is-active' : ''}" data-action="set-mode" data-mode="${key}">
-                            <span class="drawer-mode-icon">${(I[{ writing: 'doc', conversation: 'message', lessons: 'book', questions: 'search' }[key]] || I.doc)(20)}</span>
-                            <strong>${m.label}</strong>
-                            <span>${m.subtitle}</span>
-                        </button>`;
-                }).join('')}
-            </div>
-            <div class="drawer-footer">
-                <button class="btn" data-action="open-protocol">${I.shield(14)} Protocolo del wizard</button>
-                <button class="btn" data-action="open-debriefing">${I.info(14)} Debriefing</button>
-            </div>
+            <div class="history-groups">${historyGroupsHtml()}</div>
         `;
     }
 
@@ -589,9 +558,8 @@
         finalPlainText,
         renderTabs,
         renderAsideContent,
-        renderFooter,
+        renderChatSidebar,
         renderHistoryDrawer,
-        renderDrawer,
         renderSuggestions,
         renderAsideFooter() {
             const st = S.get();

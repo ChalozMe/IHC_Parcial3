@@ -166,16 +166,6 @@
         }
     }
 
-    function renderDrawer() {
-        const st = S.get();
-        const drawer = $('#drawer');
-        const overlay = $('#drawer-overlay');
-        if (!drawer || !overlay) return;
-        drawer.hidden = !st.drawerOpen;
-        overlay.hidden = !st.drawerOpen;
-        if (st.drawerOpen) drawer.innerHTML = Panels.renderDrawer();
-    }
-
     function renderHistory() {
         const st = S.get();
         const drawer = $('#history-drawer');
@@ -186,9 +176,9 @@
         if (st.historyOpen) drawer.innerHTML = Panels.renderHistoryDrawer();
     }
 
-    function renderFooter() {
-        const el = $('#recent-footer');
-        if (el) el.innerHTML = Panels.renderFooter();
+    function renderSidebar() {
+        const el = $('#chat-sidebar');
+        if (el) el.innerHTML = Panels.renderChatSidebar();
     }
 
     function renderAside() {
@@ -216,10 +206,9 @@
         renderBranchRibbon();
         renderHelpLevels();
         renderComposerState();
-        renderDrawer();
         renderHistory();
+        renderSidebar();
         renderAside();
-        renderFooter();
         Chat.render();
     }
 
@@ -639,7 +628,6 @@
             mode,
             activeStage: m.activeStage,
             tab: m.tabs[0].id,
-            drawerOpen: false,
             suggestionsOpen: false,
             detailsLevel: 0,
             sideOpen: false,
@@ -656,9 +644,7 @@
         const st = S.get();
 
         switch (action) {
-            case 'open-drawer': S.set({ drawerOpen: true, historyOpen: false }); break;
-            case 'close-drawer': S.set({ drawerOpen: false }); break;
-            case 'toggle-history': S.set({ historyOpen: !st.historyOpen, drawerOpen: false }); break;
+            case 'toggle-history': S.set({ historyOpen: !st.historyOpen }); break;
             case 'close-history': S.set({ historyOpen: false }); break;
             case 'open-settings': openSettings(); break;
             case 'toggle-suggestions': S.set({ suggestionsOpen: !st.suggestionsOpen }); break;
@@ -706,7 +692,7 @@
                 const selected = st.sessions.find((s) => s.id === el.dataset.session);
                 S.set({ sessions, historyOpen: false, historyMode: selected ? selected.mode : st.historyMode });
                 if (selected && selected.mode) switchMode(selected.mode);
-                toast('Sesión cargada (mock).');
+                say(`Chat cargado: ${selected ? selected.title : ''}.`);
                 break;
             }
             case 'select-scenario': {
@@ -954,8 +940,8 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 if (modalOpen) closeModal();
+                else if (S.get().historyOpen) S.set({ historyOpen: false });
                 else if (S.get().sheetOpen) S.set({ sheetOpen: false });
-                else if (S.get().drawerOpen) S.set({ drawerOpen: false });
                 else if (S.get().suggestionsOpen) S.set({ suggestionsOpen: false });
             }
         });

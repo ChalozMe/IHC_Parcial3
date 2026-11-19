@@ -36,7 +36,6 @@
         criteria: clone(D.criteria),
         sessions: clone(D.sessions),
         suggestionsOpen: false,
-        drawerOpen: false,
         historyOpen: false,
         historyMode: null,
         // 0 = vista tutor, 1 = apoyo guiado, 2 = índice de herramientas, 3 = una herramienta abierta
