@@ -48,13 +48,23 @@
         return text.split('\n\n').map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
     }
 
+    function finalPlainText() {
+        const st = S.get();
+        let text = D.writingText;
+        D.corrections.slice().sort((a, b) => b.before.length - a.before.length).forEach((c) => {
+            if (st.statuses[c.id] === 'accepted') text = text.split(c.before).join(c.after);
+        });
+        return text;
+    }
+
     function legend() {
+        /* cada categoría usa la misma marca que aparece en el texto (forma + color) */
         return `
-            <div class="legend">
-                <span><i class="legend-mark grammar"></i>Gramática</span>
-                <span><i class="legend-mark vocab"></i>Vocabulario</span>
-                <span><i class="legend-mark tone"></i>Tono</span>
-                <span><i class="legend-mark clarity"></i>Claridad</span>
+            <div class="legend" aria-label="Leyenda de marcas en el texto">
+                <span><b class="legend-sample hl-grammar">ab</b>Gramática</span>
+                <span><b class="legend-sample hl-vocab">ab</b>Vocabulario</span>
+                <span><b class="legend-sample hl-tone">ab</b>Tono</span>
+                <span><b class="legend-sample hl-clarity">ab</b>Claridad</span>
             </div>`;
     }
 
@@ -146,15 +156,15 @@
             ${legend()}
             <div class="lens-row">
                 <div>
-                    <strong>Data lens</strong>
-                    <p class="muted-text">Colorea las zonas ya inspeccionadas.</p>
+                    <strong>Resaltar lo revisado</strong>
+                    <p class="muted-text">Colorea las zonas que ya inspeccionaste.</p>
                 </div>
-                <button class="switch ${st.dataLens ? 'is-on' : ''}" data-action="toggle-lens" role="switch" aria-checked="${st.dataLens}" aria-label="Activar data lens"><span></span></button>
+                <button class="switch ${st.dataLens ? 'is-on' : ''}" data-action="toggle-lens" role="switch" aria-checked="${st.dataLens}" aria-label="Resaltar las zonas revisadas"><span></span></button>
             </div>
             <div class="coverage-box">
                 <div class="coverage-head"><span>Cobertura de revisión</span><strong>${Math.round((inspected / 4) * 100)}%</strong></div>
                 <div class="coverage-bar"><span style="width:${Math.round((inspected / 4) * 100)}%"></span></div>
-                <p class="muted-text">${inspected} de 4 zonas inspeccionadas · la IA sugiere revisar las restantes.</p>
+                <p class="muted-text">${inspected} de 4 zonas inspeccionadas${inspected < 4 ? ' · la IA sugiere revisar las restantes.' : ' · ya revisaste todo.'}</p>
             </div>
             <div class="panel-actions">
                 <button class="btn btn-primary" data-action="open-synonyms">${I.search(14)} Buscar sinónimos</button>
@@ -576,6 +586,7 @@
     }
 
     window.Panels = {
+        finalPlainText,
         renderTabs,
         renderAsideContent,
         renderFooter,

@@ -42,6 +42,9 @@
         // 0 = vista tutor, 1 = apoyo guiado, 2 = índice de herramientas, 3 = una herramienta abierta
         detailsLevel: 0,
         analysisPlaying: false,
+        showTags: false,
+        reduceMotion: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+        sheetOpen: false,
         focusCorrection: null
     };
 

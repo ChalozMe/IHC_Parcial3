@@ -48,10 +48,11 @@
         <div class="workspace">
             <main class="chat-column">
                 <div class="stagebar" id="stagebar"></div>
+                <div class="goal-strip" id="goal-strip"></div>
                 <div class="branch-ribbon" id="branch-ribbon" hidden></div>
 
                 <div class="chat-scroll" id="chat-scroll">
-                    <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+                    <div class="chat-messages" id="chat-messages"></div>
                 </div>
 
                 <div class="side-query" id="side-query" hidden></div>
@@ -69,13 +70,14 @@
                         </button>
                     </form>
                     <div class="composer-hint">
-                        <span>Enter envía · Shift + Enter salto de línea</span>
+                        <span>Enter envía · Shift + Enter salto de línea · La IA puede equivocarse: revisa sus sugerencias</span>
                         <span id="composer-mode-hint">Modo: Redacción asistida</span>
                     </div>
                 </div>
             </main>
 
-            <aside class="side-panel" aria-label="Panel de apoyo">
+            <aside class="side-panel" id="side-panel" aria-label="Panel de apoyo">
+                <button type="button" class="sheet-close" data-action="close-sheet">Cerrar panel de apoyo</button>
                 <div class="aside-tabs" id="aside-tabs" role="tablist"></div>
                 <div class="aside-content" id="aside-content"></div>
                 <div class="aside-footer" id="aside-footer"></div>
@@ -94,7 +96,8 @@
     <div class="modal-overlay" id="modal-overlay" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal"></div>
     </div>
-    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="sheet-overlay" id="sheet-overlay" data-action="close-sheet"></div>
     <div class="sr-only" id="live-region" aria-live="polite"></div>
 
     <script src="js/icons.js"></script>

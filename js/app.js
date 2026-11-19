@@ -35,6 +35,7 @@
             if (active) btn.setAttribute('aria-current', 'true');
             else btn.removeAttribute('aria-current');
             btn.setAttribute('aria-pressed', String(active));
+            if (active) { const nav = btn.parentElement; nav.scrollLeft = Math.max(0, btn.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - 8); }
             btn.title = active ? `Actividad actual: ${D.modes[btn.dataset.mode].label}` : `Cambiar a ${D.modes[btn.dataset.mode].label} y ver sus chats`;
         });
 
@@ -74,11 +75,43 @@
         el.innerHTML = `
             <div class="stages" aria-label="Etapas de la tarea">${stages}</div>
             <div class="stage-actions">
-                <button class="stage-link" data-action="edit-plan" title="Editar plan">Editar plan</button>
-                <button class="stage-btn" data-action="create-branch" title="Crear rama">${I.branch(14)} Crear rama</button>
-                <button class="stage-icon" data-action="play-analysis" title="Reproducir análisis" aria-label="Reproducir análisis">${I.play(15)}</button>
+                <button class="stage-link" data-action="edit-plan">Editar plan</button>
+                <button class="stage-btn" data-action="create-branch">${I.branch(14)} Probar otra versión</button>
+                <button class="stage-icon" data-action="play-analysis">${I.play(14)} Reproducir</button>
                 <button class="details-toggle" data-action="${detailAction}">${detailLabel}</button>
+                <button class="sheet-toggle" data-action="toggle-sheet" aria-controls="side-panel" aria-expanded="${st.sheetOpen}">${I.layers(14)} Apoyo</button>
             </div>
+        `;
+    }
+
+    const GOALS = {
+        writing: 'Enviar un correo claro y cortés a tu profesora',
+        conversation: 'Responder con seguridad en tu escenario',
+        lessons: 'Entender y guardar las palabras de la lectura',
+        questions: 'Resolver tu duda y volver a tu práctica'
+    };
+
+    function renderGoalStrip() {
+        const el = $('#goal-strip');
+        if (!el) return;
+        const st = S.get();
+        const mode = D.modes[st.mode];
+        let progress;
+        let next;
+        if (st.mode === 'writing') {
+            const pending = D.corrections.filter((c) => (st.statuses[c.id] || 'pending') === 'pending');
+            const done = D.corrections.length - pending.length;
+            progress = `${done} de ${D.corrections.length} correcciones revisadas`;
+            next = pending.length ? `Siguiente: ${pending[0].title}` : 'Todo revisado: copia tu correo o pasa a Cerrar';
+        } else {
+            progress = `Etapa ${st.activeStage + 1} de ${mode.stages.length}`;
+            next = `Ahora: ${mode.stages[st.activeStage]}`;
+        }
+        el.innerHTML = `
+            <span class="goal-label">Tu meta</span>
+            <strong class="goal-text">${GOALS[st.mode]}</strong>
+            <span class="goal-progress">${progress}</span>
+            <span class="goal-next">${I.arrowRight(13)} ${next}</span>
         `;
     }
 
@@ -90,7 +123,7 @@
         el.hidden = !visible;
         if (!visible) { el.innerHTML = ''; return; }
         el.innerHTML = `
-            <span class="ribbon-label">${I.branch(13)} Ramas</span>
+            <span class="ribbon-label">${I.branch(13)} Versiones</span>
             ${st.branches.map((b) => `<button class="branch-chip ${st.branch === b ? 'is-active' : ''}" data-action="select-branch" data-branch="${b}">${b}</button>`).join('')}
             <button class="branch-chip add" data-action="create-branch">${I.plus(12)} Nueva</button>
             <span class="ribbon-note">Cada rama guarda sus propios cambios · Kazemitabaar et al.</span>
@@ -120,6 +153,16 @@
             mic.classList.toggle('is-recording', st.recording);
             mic.setAttribute('aria-pressed', String(st.recording));
             mic.setAttribute('aria-label', st.recording ? 'Detener grabación' : 'Hablar en vez de escribir');
+        }
+        const send = $('#send-btn');
+        if (send) {
+            const stopping = !!st.typing;
+            if (send.classList.contains('is-stop') !== stopping) {
+                send.classList.toggle('is-stop', stopping);
+                send.setAttribute('aria-label', stopping ? 'Detener respuesta' : 'Enviar mensaje');
+                send.title = stopping ? 'Detener respuesta' : 'Enviar';
+                send.innerHTML = stopping ? I.stop(18) : I.send(20);
+            }
         }
     }
 
@@ -159,12 +202,17 @@
 
     function renderAll() {
         const detailLevel = S.get().detailsLevel;
+        const stNow = S.get();
+        document.body.classList.toggle('show-tags', !!stNow.showTags);
+        document.body.classList.toggle('reduce-motion', !!stNow.reduceMotion);
+        document.body.classList.toggle('sheet-open', !!stNow.sheetOpen);
         document.body.classList.toggle('learner-mode', detailLevel === 0);
         document.body.classList.toggle('overview-mode', detailLevel === 1);
         document.body.classList.toggle('research-menu-mode', detailLevel === 2);
         document.body.classList.toggle('research-mode', detailLevel >= 3);
         renderHeader();
         renderStagebar();
+        renderGoalStrip();
         renderBranchRibbon();
         renderHelpLevels();
         renderComposerState();
@@ -187,6 +235,12 @@
             el.classList.remove('is-visible');
             window.setTimeout(() => { el.hidden = true; }, 220);
         }, 2600);
+        const live = $('#live-region');
+        if (live) live.textContent = message;
+    }
+
+    /* Anuncia a lectores de pantalla sin mostrar aviso: para acciones cuyo efecto ya se ve en el lugar */
+    function say(message) {
         const live = $('#live-region');
         if (live) live.textContent = message;
     }
@@ -227,7 +281,7 @@
             patch.inspected = inspected;
         }
         S.set(patch);
-        toast(status === 'accepted' ? 'Corrección aceptada · la reescritura se actualizó.' : status === 'rejected' ? 'Corrección rechazada · se mantiene tu versión.' : 'Corrección devuelta a pendiente.');
+        say(status === 'accepted' ? 'Corrección aceptada. La reescritura se actualizó.' : status === 'rejected' ? 'Corrección rechazada. Se mantiene tu versión.' : 'Corrección devuelta a pendiente.');
     }
 
     function openRule(id) {
@@ -416,10 +470,10 @@
     function openSettings() {
         openModal('Configuración', `
             <div class="modal-body">
-                <div class="settings-row"><div><strong>Reducir movimiento</strong><p class="muted-text">Desactiva las animaciones de análisis.</p></div><button class="switch is-on" role="switch" aria-checked="true"><span></span></button></div>
-                <div class="settings-row"><div><strong>Mostrar etiquetas de papers</strong><p class="muted-text">Visibles para la evaluación de la docente.</p></div><button class="switch is-on" role="switch" aria-checked="true"><span></span></button></div>
+                <div class="settings-row"><div><strong>Reducir movimiento</strong><p class="muted-text">Desactiva las animaciones y transiciones.</p></div><button class="switch ${S.get().reduceMotion ? 'is-on' : ''}" role="switch" aria-checked="${S.get().reduceMotion}" aria-label="Reducir movimiento" data-action="toggle-setting" data-setting="reduceMotion"><span></span></button></div>
+                <div class="settings-row"><div><strong>Modo evaluación</strong><p class="muted-text">Muestra las etiquetas de los papers en cada elemento.</p></div><button class="switch ${S.get().showTags ? 'is-on' : ''}" role="switch" aria-checked="${S.get().showTags}" aria-label="Modo evaluación: mostrar etiquetas de papers" data-action="toggle-setting" data-setting="showTags"><span></span></button></div>
                 <div class="settings-row"><div><strong>Tema</strong><p class="muted-text">Claro · Figtree · paleta teal.</p></div><span class="paper-tag">Main.dc.html</span></div>
-                <div class="modal-note">${I.info(14)} Demo visual: los controles de configuración son mock.</div>
+                <div class="modal-note">${I.info(14)} El tema es fijo en esta demo; los demás ajustes sí funcionan.</div>
                 <div class="modal-actions"><button class="btn btn-primary" data-action="modal-close">Cerrar</button></div>
             </div>
         `, 'Configuración general');
@@ -639,7 +693,7 @@
             case 'set-stage': {
                 const index = Number(el.dataset.stage);
                 S.set({ activeStage: index });
-                toast(`Etapa: ${D.modes[st.mode].stages[index]}.`);
+                say(`Etapa: ${D.modes[st.mode].stages[index]}.`);
                 break;
             }
             case 'scroll-sessions': {
@@ -676,6 +730,29 @@
                 break;
             }
             case 'toggle-mic': toggleMic(); break;
+            case 'toggle-sheet': S.set({ sheetOpen: !st.sheetOpen }); break;
+            case 'close-sheet': S.set({ sheetOpen: false }); break;
+            case 'toggle-setting': {
+                const key = el.dataset.setting;
+                const next = !st[key];
+                S.set({ [key]: next });
+                el.classList.toggle('is-on', next);
+                el.setAttribute('aria-checked', String(next));
+                break;
+            }
+            case 'retry-last': Chat.retry(); break;
+            case 'copy-final': {
+                const text = Panels.finalPlainText();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => toast('Correo final copiado.')).catch(() => toast('No se pudo copiar; ve a “Versión final” y copia el texto.'));
+                } else {
+                    toast('Ve a “Versión final” y copia el texto.');
+                }
+                break;
+            }
+            case 'msg-regen': Chat.regenerate(Number(el.dataset.idx)); break;
+            case 'msg-rate': Chat.rate(Number(el.dataset.idx), el.dataset.rate); say('Valoración guardada.'); break;
+            case 'msg-copy': Chat.copy(Number(el.dataset.idx)).then((ok) => toast(ok ? 'Respuesta copiada.' : 'No se pudo copiar; selecciona el texto.')); break;
             case 'focus-composer': {
                 const input = $('#chat-input');
                 if (input) input.focus();
@@ -845,6 +922,10 @@
         if (form) {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
+                if (S.get().typing) {
+                    if (e.submitter && e.submitter.id === 'send-btn') Chat.stop();
+                    return;
+                }
                 const input = $('#chat-input');
                 if (!input) return;
                 const text = input.value;
@@ -873,6 +954,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 if (modalOpen) closeModal();
+                else if (S.get().sheetOpen) S.set({ sheetOpen: false });
                 else if (S.get().drawerOpen) S.set({ drawerOpen: false });
                 else if (S.get().suggestionsOpen) S.set({ suggestionsOpen: false });
             }
@@ -893,5 +975,6 @@
         S.subscribe(renderAll);
         bindEvents();
         renderAll();
+        window.addEventListener('resize', renderHeader);
     });
 })();
