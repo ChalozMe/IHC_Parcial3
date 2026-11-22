@@ -1,0 +1,153 @@
+[
+ {
+  "id": "Inicio",
+  "name": "Muestra las 5 tareas con su nombre",
+  "pass": true,
+  "ev": "Revisión de un correo formal / Práctica de conversación escrita / Vocabulario en contexto / Dudas rápidas / Ensayo de una presentación formal"
+ },
+ {
+  "id": "1a",
+  "name": "T1 Consultar el contexto (destinataria, tono, objetivo)",
+  "pass": false,
+  "ev": "datos en Criterios / texto del correo"
+ },
+ {
+  "id": "1b",
+  "name": "T1 Revisar gramática, vocabulario, tono y claridad",
+  "pass": true
+ },
+ {
+  "id": "1c",
+  "name": "T1 Decidir (usar, mantener, deshacer)",
+  "pass": true
+ },
+ {
+  "id": "1d",
+  "name": "T1 Cerrar copiando el correo final",
+  "pass": true,
+  "ev": "portapapeles con \"I agree\""
+ },
+ {
+  "id": "2a",
+  "name": "T2 Elegir escenario",
+  "pass": true
+ },
+ {
+  "id": "2b",
+  "name": "T2 Palabras clave con traducción",
+  "pass": true
+ },
+ {
+  "id": "2c",
+  "name": "T2 Responder por escrito y recibir retroalimentación",
+  "pass": true,
+  "ev": "ENTREVISTADORA IA · CONVERSACIÓN | Good answer. Ahora intenta añadir una razón: “because I enjoy…” o “for example, in my last project…”. Así tu respue"
+ },
+ {
+  "id": "2d",
+  "name": "T2 Pasar a la siguiente pregunta",
+  "pass": true,
+  "ev": "Pregunta 2 de 4 · Entrevista de trabajo"
+ },
+ {
+  "id": "2x",
+  "name": "T2 No promete voz (sin micrófono)",
+  "pass": true
+ },
+ {
+  "id": "3a",
+  "name": "T3 Leer el artículo con palabras marcadas",
+  "pass": true
+ },
+ {
+  "id": "3b",
+  "name": "T3 Significado en contexto y ejemplos",
+  "pass": true
+ },
+ {
+  "id": "3c",
+  "name": "T3 Guardar la palabra para repasar",
+  "pass": true
+ },
+ {
+  "id": "3d",
+  "name": "T3 Preguntar al tutor",
+  "pass": true
+ },
+ {
+  "id": "4a",
+  "name": "T4 Escribir una duda o usar una pregunta rápida",
+  "pass": true
+ },
+ {
+  "id": "4b",
+  "name": "T4 Explicación corta con ejemplo",
+  "pass": true
+ },
+ {
+  "id": "4c",
+  "name": "T4 Ver las dudas ya resueltas",
+  "pass": true
+ },
+ {
+  "id": "5a",
+  "name": "T5 Entrar al escenario de presentación formal",
+  "pass": true,
+  "ev": "Ensayar tu presentación formal de 3 minutos"
+ },
+ {
+  "id": "5b",
+  "name": "T5 Palabras clave (introduce, objective, summary…)",
+  "pass": true
+ },
+ {
+  "id": "5c",
+  "name": "T5 Primera pregunta de la presentación",
+  "pass": true
+ },
+ {
+  "id": "5d",
+  "name": "T5 Recorrer las 3 preguntas",
+  "pass": true,
+  "ev": "Pregunta 3 de 3 · Presentación formal"
+ },
+ {
+  "id": "H",
+  "name": "Historial sin \"Reseña\" ni \"Guion\"",
+  "pass": true,
+  "ev": "Conversación: entrevista / Presentación formal / Correo: prórroga / Artículo: vocabulario"
+ },
+ {
+  "id": "H2",
+  "name": "El chat \"Presentación formal\" abre su escenario",
+  "pass": true
+ },
+ {
+  "id": "E1",
+  "name": "Excepción \"pérdida de notas\": la palabra guardada sobrevive a recargar",
+  "pass": true,
+  "ev": "1 de 5 palabras guardadas"
+ },
+ {
+  "id": "E2",
+  "name": "Excepción \"plataforma falla\": las correcciones aceptadas sobreviven a recargar",
+  "pass": true,
+  "ev": "4 de 4 correcciones revisadas"
+ },
+ {
+  "id": "E3",
+  "name": "Borrar mis datos deja todo en cero",
+  "pass": true
+ },
+ {
+  "id": "E4",
+  "name": "Excepción \"errores de concordancia\"",
+  "pass": true
+ },
+ {
+  "id": "E5",
+  "name": "Excepción \"bloqueo mental\": respuesta con frases para ganar tiempo",
+  "pass": true,
+  "ev": "ENTREVISTADORA IA · CONVERSACIÓN | Respira. Puedes ganar tiempo con “That’s a good question. Let me think for a second.” Luego responde con una idea y"
+ }
+]

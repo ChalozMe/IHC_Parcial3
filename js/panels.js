@@ -167,7 +167,7 @@
                 <p class="muted-text">${inspected} de 4 zonas inspeccionadas${inspected < 4 ? ' · la IA sugiere revisar las restantes.' : ' · ya revisaste todo.'}</p>
             </div>
             <div class="panel-actions">
-                <button class="btn btn-primary" data-action="open-synonyms">${I.search(14)} Buscar sinónimos</button>
+                <button class="btn" data-action="open-synonyms">${I.search(14)} Buscar sinónimos</button>
                 <button class="btn" data-action="open-export">${I.export(14)} Exportar resumen</button>
             </div>
         `;
@@ -336,14 +336,13 @@
 
     function renderVocabularyPanel() {
         const st = S.get();
+        if (st.mode === 'lessons') return renderSavedWordsPanel();
         const scenario = D.scenarios.find((s) => s.id === st.scenario);
-        const words = st.mode === 'lessons'
-            ? D.article.words
-            : scenario.vocab.map((w, i) => ({ word: w, meaning: ['experiencia', 'fortalezas', 'metas', 'puesto', 'reto', 'trabajo en equipo'][i] || 'palabra clave', example: '' }));
+        const words = scenario.vocab.map((w, i) => ({ word: w, meaning: ['experiencia', 'fortalezas', 'metas', 'puesto', 'reto', 'trabajo en equipo'][i] || 'palabra clave', example: '' }));
 
         return `
             <div class="panel-head">
-                <div><h3>Vocabulario</h3><p>Palabras clave del contexto</p></div>
+                <div><h3>Palabras clave</h3><p>Úsalas en tus respuestas y guárdalas para repasar</p></div>
                 <span class="paper-tag">LightVA · insights</span>
             </div>
             <div class="stack">
@@ -359,6 +358,29 @@
                 `).join('')}
             </div>
             <p class="panel-note">Guardadas: ${st.savedWords.length || 'ninguna'} · se añaden a tu repaso.</p>
+        `;
+    }
+
+    function renderSavedWordsPanel() {
+        const st = S.get();
+        const saved = D.article.words.filter((w) => st.savedWords.includes(w.word));
+        return `
+            <div class="panel-head">
+                <div><h3>Tus palabras</h3><p>Las que guardas de la lectura, para repasar</p></div>
+            </div>
+            ${saved.length ? `
+                <div class="stack">
+                    ${saved.map((w) => `
+                        <article class="word-card is-saved">
+                            <div class="word-top"><strong>${w.word}</strong></div>
+                            <p>${w.meaning}</p>
+                            <p class="muted-text italic">“${w.example}”</p>
+                        </article>`).join('')}
+                </div>` : `
+                <div class="empty-state">
+                    <strong>Todavía no guardas palabras</strong>
+                    <p>Elige una palabra de la lectura y pulsa “Guardar palabra”. Aparecerá aquí para repasarla.</p>
+                </div>`}
         `;
     }
 
@@ -422,17 +444,23 @@
     }
 
     function renderAnswersPanel() {
+        const msgs = S.get().messages.questions;
+        const pairs = [];
+        msgs.forEach((m, i) => {
+            if (m.role === 'user' && msgs[i + 1] && msgs[i + 1].role === 'ai') pairs.push({ q: m.text, a: msgs[i + 1].text });
+        });
         return `
             <div class="panel-head">
-                <div><h3>Respuestas rápidas</h3><p>Explicaciones cortas y ejemplos</p></div>
-                <span class="paper-tag">Gu et al. · workflow</span>
+                <div><h3>Tus dudas</h3><p>Lo que ya resolviste en esta sesión</p></div>
             </div>
-            <div class="stack">
-                <article class="qa-card"><strong>¿Cuándo uso “agree” sin “am”?</strong><p>“Agree” ya es un verbo: I agree, she agrees. Nunca “I am agree”.</p></article>
-                <article class="qa-card"><strong>¿Important o relevant?</strong><p>“Important” es valor general; “relevant” es pertinencia. Para un plazo que afecta tu nota, “relevant”.</p></article>
-                <article class="qa-card"><strong>¿Cómo suena “comfortable”?</strong><p>/ˈkʌmftəbl/, tres sílabas. Evita “com-for-ta-ble”.</p></article>
-            </div>
-            <button class="btn btn-ghost full" data-action="focus-composer">${I.message(14)} Hacer otra pregunta</button>
+            ${pairs.length ? `
+                <div class="stack">
+                    ${pairs.map((x) => `<article class="qa-card"><strong>${escapeHtml(x.q)}</strong><p>${escapeHtml(x.a)}</p></article>`).join('')}
+                </div>` : `
+                <div class="empty-state">
+                    <strong>Aún no hay dudas resueltas</strong>
+                    <p>Escribe tu duda en el chat o prueba una de las preguntas rápidas. La respuesta quedará guardada aquí.</p>
+                </div>`}
         `;
     }
 
@@ -477,9 +505,9 @@
     function historyGroupsHtml() {
         const st = S.get();
         const groups = [
-            { mode: 'writing', label: 'Redacción y escritura', icon: 'doc' },
-            { mode: 'conversation', label: 'Conversación y speaking', icon: 'message' },
-            { mode: 'lessons', label: 'Lectura y vocabulario', icon: 'book' },
+            { mode: 'writing', label: 'Revisión de correo', icon: 'doc' },
+            { mode: 'conversation', label: 'Práctica de conversación', icon: 'message' },
+            { mode: 'lessons', label: 'Vocabulario en contexto', icon: 'book' },
             { mode: 'questions', label: 'Dudas rápidas', icon: 'search' }
         ];
         const currentMode = st.historyMode || st.mode;
@@ -502,11 +530,13 @@
         }).join('');
     }
 
-    /* Barra lateral izquierda: chats recientes agrupados por actividad (pantallas anchas) */
-    function renderChatSidebar() {
+    /* Franja de íconos a la izquierda: inicio, nuevo chat y chats (se abren como panel) */
+    function renderChatRail() {
+        const st = S.get();
         return `
-            <div class="sidebar-head"><strong>Chats recientes</strong><small>Elige una actividad para continuar</small></div>
-            <div class="history-groups">${historyGroupsHtml()}</div>
+            <button class="rail-btn" data-action="go-home">${I.home(20)}<span>Inicio</span></button>
+            <button class="rail-btn" data-action="new-chat">${I.plus(20)}<span>Nuevo</span></button>
+            <button class="rail-btn" data-action="toggle-history" aria-expanded="${st.historyOpen}" aria-controls="history-drawer">${I.message(20)}<span>Chats</span></button>
         `;
     }
 
@@ -516,6 +546,10 @@
             <div class="history-head">
                 <div><strong>Chats recientes</strong><small>Elige una actividad para continuar</small></div>
                 <button class="icon-btn" data-action="close-history" aria-label="Cerrar chats">${I.close(18)}</button>
+            </div>
+            <div class="drawer-actions">
+                <button class="btn" data-action="go-home">${I.home(16)} Inicio</button>
+                <button class="btn" data-action="new-chat">${I.plus(16)} Nuevo chat</button>
             </div>
             <div class="history-groups">${historyGroupsHtml()}</div>
         `;
@@ -558,7 +592,7 @@
         finalPlainText,
         renderTabs,
         renderAsideContent,
-        renderChatSidebar,
+        renderChatRail,
         renderHistoryDrawer,
         renderSuggestions,
         renderAsideFooter() {

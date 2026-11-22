@@ -1,0 +1,339 @@
+{
+ "writing": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [
+   "Resaltar las zonas rev 36x20"
+  ],
+  "under44": 28,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 36,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje",
+   "Buscar sinónimos"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:4 h4:1",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tu texto",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Lingua IA",
+   " → Gramática: pending",
+   " → Vocabulario: pending",
+   " → Tono: pending",
+   " → Claridad: pending",
+   "I am agree → Gramática: Concordancia verbal"
+  ],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4",
+   "0 de 4",
+   "0 de 4 pasos revisados"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "conversation": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 22,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 33,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:4 h4:0",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Escenario",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Lingua IA"
+  ],
+  "progressTexts": [
+   "Etapa 2 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "lessons": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 29,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 37,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:4 h4:2",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Artículo",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Lingua IA"
+  ],
+  "progressTexts": [
+   "Etapa 2 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "questions": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 22,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 30,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:4 h4:0",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Respuestas",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Lingua IA"
+  ],
+  "progressTexts": [
+   "Etapa 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "asideTabs": [
+  "Tu texto",
+  "Más apoyo"
+ ],
+ "masApoyo": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [
+   "Resaltar las zonas rev 36x20"
+  ],
+  "under44": 29,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 37,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje",
+   "Buscar sinónimos"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:4 h4:1",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tu texto",
+    "controls": null,
+    "sel": "true"
+   },
+   {
+    "t": "Reglas",
+    "controls": null,
+    "sel": "false"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Lingua IA",
+   " → Gramática: pending",
+   " → Vocabulario: pending",
+   " → Tono: pending",
+   " → Claridad: pending",
+   "I am agree → Gramática: Concordancia verbal"
+  ],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4",
+   "0 de 4",
+   "0 de 4 pasos revisados"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "masApoyoText": "Tu texto\nReglas\nHerramientas avanzadas\nTu texto\n\nCorreo · solicitud de prórroga\n\nOriginal\nBorrador\nVersión final\n\nDear Professor Ramos,\n\nI am agree with the course deadline, but I had two exams last week. The deadline is important for my final grade, and I also had to work on a project and I could not finish the essay on time. I want you give me more time.\n\nThank you for your help.\nBest regards\n\nab\nGramática\nab\nVocabulario\nab\nTono\nab\nClaridad\nResaltar lo revisado\n\nColorea las zonas que ya inspeccionaste.\n\nBuscar sinónimos\nExportar resumen\nEl tutor te acompaña paso a paso.\nPuedes abrir “Herrami",
+ "verProceso": "ACOMPAÑAMIENTO GUIADO | Proceso de aprendizaje | Desde aquí puedes ajustar la actividad sin abrir todas las herramientas al mismo tiempo. | Editar plan | Ajustar los pasos de la actividad. | Ver ramas | Comparar versiones sin perder tu trabajo. | Ver mi progreso | Observar lo que ya aprendiste y practicaste.",
+ "modalTrap": "3/12 tabs dentro del modal",
+ "focusReturn": "va a: BUTTON history-item is-active",
+ "popover": "Una forma de avanzar | Piensa antes de aceptar. | Lee la pista, intenta explicar el cambio con tus propias palabras y luego decide. | Mostrar explicación",
+ "popoverFocus": "fuera (suggestions-btn)",
+ "sinonimos": "GU ET AL. · SIDE QUERY DE VOCABULARIO | Buscar sinónimos | Elige una alternativa y añádela a tus criterios. La IA comprobará si encaja con el tono formal. | important | relevant | crucial | significant | demanding | agree | accept | concur | be okay with | help | support | assistance | guidance | Cerrar",
+ "exportar": "WAITGPT · EXPORTAR RESUMEN | Exportar resumen | Resumen mock listo para entregar a la profesora. Incluye decisiones, supuestos, ramas y riesgos WoZ. | { |   \"sesion\": \"Redacción asistida\", |   \"consulta\": \"Revisa mi correo para pedir una prórroga. Por ahora solo dame pistas.\", |   \"workflow\": \"proce",
+ "micToast": "Grabando… habla con naturalidad (mock).",
+ "micAfter": "burbujas 1 → 1, aviso: Grabación guardada (mock).",
+ "next": "INTERVIEWER IA · SPEAKING  What are your main strengths for this position?",
+ "lessonDetail": "productive | SIGNIFICADO EN ESTE ARTÍCULO | Significado: que produce buenos resultados | EN EL ARTÍCULO | “Employees can be productive at home.” | OTRO EJEMPLO | “A productive meeting ends with clear decisions.” | Cómo se usa: Se usa para describir a una persona, equipo o actividad que logra buenos ",
+ "questionReply": "TUTOR IA · DUDAS | “Agree” ya es un verbo, así que no lleva “am”: I agree, she agrees. Error típico: “I am agree”. Correcto: “I agree with you”. | Copiar | Regenerar",
+ "tabOrder": [
+  "Temas y configuración ",
+  "Conversación",
+  "Lecciones y repaso",
+  "Redacción asistida",
+  "Dudas rápidas",
+  "Sugerencias para este ",
+  "Nuevo chat",
+  "Correo: prórroga",
+  "Reseña de una serie",
+  "Guion de exposición",
+  "Conversación: entrevis",
+  "Artículo: vocabulario",
+  "Planificar",
+  "Borrador",
+  "3",
+  "4",
+  "Ver proceso",
+  "Mostrar explicación",
+  "Usar esta sugerencia",
+  "Mantener mi frase",
+  "Explícamelo de otra fo",
+  "Pista",
+  "Explicación",
+  "Ejemplo",
+  "Reescritura completa",
+  "chat-input",
+  "Hablar en vez de escri",
+  "Enviar mensaje",
+  "Tu texto",
+  "Más apoyo"
+ ],
+ "v720": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 17,
+  "noName": [
+   "<button class=\"stage is-done\" data-action=\"set-stage\" data-stage=\"0\">\n",
+   "<button class=\"stage is-done\" data-action=\"set-stage\" data-stage=\"1\">\n"
+  ],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 20,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:0 h4:1",
+  "ids": [],
+  "tabs": [],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": [],
+  "scrollX": false,
+  "chatHeight": 95
+ },
+ "v390": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 20,
+  "noName": [
+   "<button class=\"stage is-done\" data-action=\"set-stage\" data-stage=\"0\">\n",
+   "<button class=\"stage is-done\" data-action=\"set-stage\" data-stage=\"1\">\n"
+  ],
+  "nonButtonActions": [],
+  "truncated": [
+   "Escribe tu mensaje"
+  ],
+  "buttons": 23,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:0 h4:1",
+  "ids": [],
+  "tabs": [],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   " → Gramática: pending",
+   " → Vocabulario: pending",
+   " → Tono: pending",
+   " → Claridad: pending"
+  ],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4",
+   "0 de 4",
+   "0 de 4 pasos revisados"
+  ],
+  "jargon": [],
+  "overflowRight": [
+   "Reescritura completa"
+  ],
+  "scrollX": false,
+  "chatHeight": 449
+ },
+ "errors": []
+}

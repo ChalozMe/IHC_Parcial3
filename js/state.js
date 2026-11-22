@@ -8,6 +8,7 @@
     const clone = (v) => JSON.parse(JSON.stringify(v));
 
     const initial = {
+        view: 'home',                  // home | work
         mode: 'writing',
         workflow: 'procedure',          // procedure | data
         help: 'pista',                 // pista | explicacion | ejemplo | reescritura
@@ -24,7 +25,6 @@
         sideOpen: false,
         sidePrefill: '',
         sideAnswer: null,
-        recording: false,
         typing: false,
         activeStage: 2,
         messages: clone(D.initialMessages),
@@ -44,14 +44,49 @@
         showTags: false,
         reduceMotion: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
         sheetOpen: false,
+        promptIndex: 0,
         focusCorrection: null
     };
 
-    let state = clone(initial);
+    /* ---------- Guardado en el navegador (que no se pierdan notas ni progreso al recargar) ---------- */
+    const STORE_KEY = 'lingua-ia:v1';
+    const PERSISTED = [
+        'savedWords', 'sessions', 'statuses', 'inspected', 'messages', 'scenario', 'promptIndex',
+        'help', 'version', 'mode', 'activeStage', 'tab', 'branches', 'branch', 'plan', 'criteria',
+        'historyMode', 'showTags', 'reduceMotion'
+    ];
+
+    function load() {
+        try {
+            const raw = window.localStorage.getItem(STORE_KEY);
+            if (!raw) return clone(initial);
+            const saved = JSON.parse(raw);
+            const next = clone(initial);
+            PERSISTED.forEach((k) => { if (saved[k] !== undefined && typeof saved[k] === typeof initial[k]) next[k] = saved[k]; });
+            return next;
+        } catch (e) {
+            return clone(initial);
+        }
+    }
+
+    let saveTimer = null;
+    function save() {
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => {
+            try {
+                const out = {};
+                PERSISTED.forEach((k) => { out[k] = state[k]; });
+                window.localStorage.setItem(STORE_KEY, JSON.stringify(out));
+            } catch (e) { /* sin almacenamiento: la app sigue funcionando sin guardar */ }
+        }, 150);
+    }
+
+    let state = load();
     const subscribers = [];
 
     function emit() {
         subscribers.slice().forEach((fn) => fn(state));
+        save();
     }
 
     window.DemoState = {
@@ -81,6 +116,12 @@
         reset() {
             state = clone(initial);
             emit();
+        },
+        clearSaved() {
+            try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* nada que borrar */ }
+            window.clearTimeout(saveTimer);
+            state = clone(initial);
+            subscribers.slice().forEach((fn) => fn(state));
         },
         helpers: {
             correction(id) {

@@ -20,8 +20,7 @@
         const help = S.get().help;
         const parts = [];
         if (help === 'pista') {
-            parts.push(`<div class="hint-box"><strong>Pista:</strong> ${c.hint}</div>
-                <button class="text-btn mt-8" data-action="correction-explain" data-id="${c.id}">Mostrar explicación</button>`);
+            parts.push(`<div class="hint-box"><strong>Pista:</strong> ${c.hint}</div>`);
             return parts.join('');
         }
         parts.push(`<div class="hint-box"><strong>Pista:</strong> ${c.hint}</div>`);
@@ -34,6 +33,16 @@
             parts.push(`<p class="try-first">${I.wand(14)} Antes de aceptar, intenta escribirla tú con tus palabras.</p>`);
         }
         return parts.join('');
+    }
+
+    /* Nivel de ayuda junto a lo que modifica: la tarjeta (proximidad) */
+    function helpControl() {
+        const help = S.get().help;
+        return `
+            <div class="card-help" role="group" aria-label="Nivel de ayuda">
+                <span class="help-label">Ayuda</span>
+                ${Object.keys(helpLabels).map((id) => `<button class="help-pill ${help === id ? 'is-active' : ''}" data-action="set-help" data-help="${id}" aria-pressed="${help === id}">${helpLabels[id]}</button>`).join('')}
+            </div>`;
     }
 
     function renderCard(c) {
@@ -88,6 +97,7 @@
                     <span class="status-pill ${status}">${status === 'pending' ? 'Pendiente' : status === 'accepted' ? 'Aceptada' : 'Rechazada'}</span>
                 </div>
 
+                ${simple ? helpControl() : ''}
                 ${diff}
                 ${helpsFor(c)}
 
@@ -225,7 +235,7 @@
             const st = S.get();
             if (st.detailsLevel === 3 && st.tab === 'path') return `${window.Graph.render()}${renderProgress()}`;
             const current = D.corrections.find((c) => (st.statuses[c.id] || 'pending') === 'pending') || D.corrections[D.corrections.length - 1];
-            if (st.detailsLevel !== 3 || st.tab !== 'path') return `${renderCard(current)}${renderProgress()}${renderInsight()}`;
+            if (st.detailsLevel !== 3 || st.tab !== 'path') return `${renderCard(current)}${renderInsight()}`;
             return `
                 ${window.Graph.render()}
                 ${renderDataView()}

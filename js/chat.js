@@ -83,14 +83,9 @@
                         ${(I[s.icon] || I.message)(13)} ${s.name}
                     </button>
                 `).join('')}
-            </div>
-            <div class="chat-context-note">
-                ${I.info(14)}
-                <span class="context-copy"><b>Objetivo:</b> ${scenario.goal} <span class="paper-tag">Gu et al. · workflow</span></span>
-                <button class="text-btn" data-action="next-prompt">Siguiente pregunta ${I.arrowRight(13)}</button>
+                <button class="text-btn scenario-next" data-action="next-prompt">Siguiente pregunta ${I.arrowRight(13)}</button>
             </div>
             ${st.messages.conversation.map((m, i) => messageHtml(m, i)).join('')}
-            ${modeGuide('conversation')}
             ${st.typing ? typingHtml() : ''}
         `;
     }
@@ -131,7 +126,6 @@
                 <button class="btn btn-ghost" data-action="use-reading-prompt">Escribir mi consulta</button>
             </div>
             ${st.messages.lessons.map((m, i) => messageHtml(m, i)).join('')}
-            ${modeGuide('lessons')}
             ${st.typing ? typingHtml() : ''}
         `;
     }
@@ -175,7 +169,6 @@
                 <button class="chip" data-action="quick-question" data-text="¿Diferencia entre important y relevant?">${I.book(12)} important vs relevant</button>
                 <button class="chip" data-action="quick-question" data-text="¿Cómo suena comfortable?">${I.mic(12)} comfortable</button>
             </div>
-            ${modeGuide('questions')}
             ${st.typing ? typingHtml() : ''}
         `;
     }
@@ -264,7 +257,7 @@
         pending = { mode, timer: window.setTimeout(() => {
             pending = null;
             const reply = replyFor(mode, text);
-            const label = { writing: 'TUTOR IA · REDACCIÓN', conversation: 'INTERVIEWER IA · SPEAKING', lessons: 'TUTOR IA · READING', questions: 'TUTOR IA · DUDAS' }[mode];
+            const label = { writing: 'TUTOR IA · REDACCIÓN', conversation: 'ENTREVISTADORA IA · CONVERSACIÓN', lessons: 'TUTOR IA · LECTURA', questions: 'TUTOR IA · DUDAS' }[mode];
             S.get().messages[mode].push({ role: 'ai', label, text: reply.text, chips: reply.chips || [], generated: true });
             S.set({ typing: false });
             announce(reply.text);

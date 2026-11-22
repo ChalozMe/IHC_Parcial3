@@ -6,7 +6,9 @@
 **Método:** (1) lectura completa de HTML, CSS y JS con medición de contrastes y tamaños; (2) simulación de la usuaria en Chrome automatizado (Playwright) a 1440, 1024 y 390 px; (3) aplicación de las correcciones en la rama `mejoras-ihc` y repetición de la simulación para verificarlas.
 **Estado:** los cambios están en la rama `mejoras-ihc`. El commit `2a35902` incluye las rondas 1 y 2; la auditoría de Johnson, la barra lateral de chats y esta documentación están sin commit. `main` no se modificó.
 
-**Cómo leer este informe:** cada cambio tiene su justificación en **"Por qué se hizo cada cambio"** (30 cambios, con el principio de la skill y la solidez del respaldo). "Hallazgos y qué se hizo" cuenta el problema y la verificación de la primera ronda; "Segunda ronda" y "Tercera ronda" cuentan lo que se agregó después; "Evaluación con el checklist de Johnson" mide el estado final punto por punto.
+**Cuarta ronda (sin commit):** pantalla de inicio, pantalla de trabajo enfocada y paleta Tinta; ver "Cuarta ronda" más abajo.
+
+**Cómo leer este informe:** cada cambio tiene su justificación en **"Por qué se hizo cada cambio"** (57 cambios, con el principio de la skill y la solidez del respaldo). "Hallazgos y qué se hizo" cuenta el problema y la verificación de la primera ronda; "Segunda ronda" y "Tercera ronda" cuentan lo que se agregó después; "Evaluación con el checklist de Johnson" mide el estado final punto por punto.
 
 ## Resumen
 
@@ -20,7 +22,7 @@ La base era sólida: paleta con significado estable, etapas visibles, correcció
 | Botones visibles menores a 32 px de alto | 16 | **1** (el interruptor "Resaltar lo revisado", 20 px) |
 | Contraste de `--muted` sobre blanco | 3,06:1 | **5,4:1** (≥ 4,5:1 también sobre los fondos de la app) |
 | Contraste del texto amarillo sobre su fondo | 3,26:1 | **5,3:1** |
-| Indicador de foco | Anillo por defecto del navegador | Anillo propio de 2 px en teal |
+| Indicador de foco | Anillo por defecto del navegador | Anillo propio de 2 px en el color de acento (teal; tinta desde la cuarta ronda) |
 | Detener una respuesta en curso | No existe | Sí (el botón de enviar cambia a "Detener respuesta") |
 | Acciones bajo cada respuesta de la IA | 0 | Copiar, Regenerar, 👍 y 👎 |
 | Panel de apoyo a 1024 px y 390 px | Oculto, sin acceso | Hoja inferior con botón "Apoyo" |
@@ -119,7 +121,7 @@ Cada hallazgo indica el problema encontrado, el principio, y el cambio aplicado 
 
 ## Por qué se hizo cada cambio (según los marcos de la skill)
 
-Esta sección cubre los 30 cambios de interfaz más la limpieza de código. Cada cambio responde a un principio concreto de los archivos de referencia de la skill: Gestalt (`gestalt.md`), heurísticas de Nielsen, Johnson (`johnson-mente.md` y `johnson-checklist.md`), leyes cognitivas (Fitts, Hick, Miller, Jakob, Doherty, carga cognitiva, Tesler), accesibilidad WCAG 2.2, confianza en IA y la investigación de `investigacion-ia-idiomas.md`. La columna **Respaldo** dice qué tan firme es la base: *Norma* (WCAG), *Libro* (Johnson, según el resumen aportado), *Guía* (Nielsen, Amershi), *Medido* (verificado en la ejecución), *Inferencia* (deducción de diseño) o *Preprint* (investigación sin revisión por pares).
+Esta sección cubre los 51 primeros cambios (los #52 a #57 están en "Quinta ronda") de interfaz más la limpieza de código. Cada cambio responde a un principio concreto de los archivos de referencia de la skill: Gestalt (`gestalt.md`), heurísticas de Nielsen, Johnson (`johnson-mente.md` y `johnson-checklist.md`), leyes cognitivas (Fitts, Hick, Miller, Jakob, Doherty, carga cognitiva, Tesler), accesibilidad WCAG 2.2, confianza en IA y la investigación de `investigacion-ia-idiomas.md`. La columna **Respaldo** dice qué tan firme es la base: *Norma* (WCAG), *Libro* (Johnson, según el resumen aportado), *Guía* (Nielsen, Amershi), *Medido* (verificado en la ejecución), *Inferencia* (deducción de diseño) o *Preprint* (investigación sin revisión por pares).
 
 La meta de la estudiante, que ordena todo lo demás, es **enviar un correo claro y cortés a su profesora**. Cada cambio se justifica por cuánto la ayuda o la estorba a lograrlo.
 
@@ -182,17 +184,46 @@ La meta de la estudiante, que ordena todo lo demás, es **enviar un correo claro
 | 28 | La hoja inferior se cierra con Escape, con la capa oscura o con "Cerrar panel de apoyo", y queda oculta con `visibility` cuando está cerrada | Accesibilidad: sin trampas de teclado en modales o menús y orden de tabulación lógico (el panel cerrado no debe ser alcanzable con Tab). Nielsen 3: salida clara | Puede salir de la hoja de varias maneras y el teclado no entra en un panel invisible | Norma + Guía |
 | 29 | A 390 px: degradado en la fila de niveles de ayuda, cabecera sin espaciador y nombre de la etapa activa visible | Johnson cap. 5 y 8: lo que se corta sin señal pasa inadvertido; el modo y la etapa actuales deben verse. Gestalt, cierre y continuidad: el degradado sugiere que hay más contenido | Sabe que "Ejemplo" y "Reescritura completa" existen aunque no quepan | Libro + Medido |
 | 30 | El texto de cobertura dice "ya revisaste todo" cuando no queda nada; la nota de Configuración dice "El tema es fijo; los demás ajustes sí funcionan" | Nielsen 1: el texto debe coincidir con el estado real. Nielsen 4: no prometer controles que no existen | No lee instrucciones que ya no aplican ni busca un tema que no hay | Guía |
+| 31 | Botón **"Nuevo chat"** arriba de la barra lateral (y en el panel de chats en pantallas angostas). Crea la sesión en la actividad actual y parte desde cero | Nielsen 3 (control y libertad): la estudiante podía revisar un correo pero no empezar otro. Johnson cap. 8: la interfaz debe dar una ruta clara hacia la siguiente meta. Ley de Jakob: los chats conocidos ponen "Nuevo chat" sobre el historial. Ley de Fitts: queda en la esquina superior izquierda, ancho y de 40 px de alto. Es un botón secundario para no sumar otra llamada principal (Johnson cap. 7) | Puede escribir un segundo correo o practicar otra conversación sin borrar nada a mano | Guía + Libro + Medido |
 | — | Se limpió el CSS sin uso (menú, franja inferior y tarjetas de sesión) y los `case` y estados que lo manejaban | Nielsen 8 en el código: lo que no se usa no debe quedar. Evita que el menú duplicado reaparezca por accidente | Sin efecto visible; el código queda más corto y fácil de mantener | Inferencia |
+
+### G. Cuarta ronda: inicio, pantalla enfocada y paleta
+
+| # | Cambio | Por qué | Qué gana la estudiante | Respaldo |
+|---|---|---|---|---|
+| 32 | **Pantalla de inicio**: "¿Qué quieres practicar hoy?", tarjeta "Continuar donde lo dejaste", las 4 actividades con su meta y duración, y "Cómo te ayuda el tutor" | Amershi G1 y G2: aclarar qué hace el sistema y qué tan bien. `ia-confianza.md` §1 (expectativas). Johnson cap. 8: empezar con una meta clara. Tema 11 de Johnson: saber qué hace la herramienta acelera el aprendizaje. Ley de Hick: 4 opciones agrupadas con una sola acción principal ("Continuar") | Sabe qué puede hacer antes de empezar y retoma su correo con un clic | Guía + Libro + Medido |
+| 33 | "Continuar" abre exactamente el chat que muestra la tarjeta, y empezar una actividad la convierte en el chat actual | Nielsen 1 y 4: lo que se muestra debe coincidir con lo que pasa. Johnson cap. 1: un rótulo que promete una cosa y hace otra induce error. Se detectó en la prueba automatizada | No llega a una actividad distinta de la que eligió | Guía + Libro + Medido |
+| 34 | El logo, "Inicio" en la franja y en el panel de chats (celular) llevan al inicio | Ley de Jakob: el logo lleva al inicio en casi todos los sitios. Nielsen 3: salida clara. Johnson cap. 7: ruta de vuelta sin recordar | Siempre puede volver al punto de partida, también en celular | Guía + Libro + Medido |
+| 35 | La barra de chats pasó a una **franja de íconos con texto** ("Inicio", "Nuevo", "Chats"); la lista se abre como panel | Nielsen 8 y Gestalt, foco: una sola zona protagonista. Johnson cap. 7: menos elementos compitiendo. Johnson cap. 1: los íconos llevan texto visible para no ser ambiguos | El chat pasa de 852 a 1024 px de ancho y lo importante es lo único que destaca | Guía + Libro + Medido |
+| 36 | Las etapas son un **indicador**, no botones (`aria-current="step"`) | Hallazgo H4 de la revisión exigente: pulsar una etapa cambiaba el estado mostrado sin cambiar el contenido. Johnson cap. 1 y 8; Nielsen 1; WCAG 4.1.2 (la función declarada debe ser la real) | La etapa que ve es la real; ya no puede "saltar" a una etapa vacía | Libro + Norma + Medido |
+| 37 | "Tu meta" con **progreso real por modo**: "Pregunta 2 de 4", "1 de 5 palabras guardadas", "1 duda resuelta" | Johnson cap. 7 y 8: mostrar lo hecho y lo que falta. Antes, fuera de Redacción solo decía "Etapa N de 4", que no cambiaba | En todos los modos sabe cuánto le falta | Libro + Medido |
+| 38 | "Tu meta" como línea de texto, sin caja ni fondo | Johnson cap. 2: no usar cajas cuando el espaciado basta. Nielsen 8 | Un recuadro menos en pantalla | Libro + Guía |
+| 39 | El nivel de ayuda pasó **dentro de la tarjeta** y solo aparece en Redacción; se quitó "Mostrar explicación", que repetía el nivel "Explicación" | Gestalt, proximidad: el control queda junto a lo que cambia. Hallazgo M4: en los otros modos el nivel no tenía efecto. Ley de Hick y Nielsen 8 | El compositor queda con una sola fila y la ayuda se elige mirando la corrección | Gestalt + Guía + Medido |
+| 40 | Se quitó la tarjeta "Tu avance" | Hallazgo M8. Johnson cap. 3 y 6 (no repetir), ley de Miller | El progreso aparece en 2 lugares en vez de 4 | Libro + Medido |
+| 41 | El panel derecho **complementa en vez de repetir**: Conversación muestra "Palabras clave" del escenario, Lecciones "Tus palabras" guardadas y Dudas "Tus dudas" ya resueltas | Hallazgo M1. Johnson cap. 3, 6 y 7. La guía del proyecto pide un panel de vocabulario del escenario | No lee dos veces el mismo artículo ni ve respuestas antes de preguntar | Libro + Guía + Medido |
+| 42 | Conversación: el escenario dice "4 preguntas" igual que su contenido, y "Siguiente pregunta" se detiene en la última con un aviso | Hallazgo M2. Johnson cap. 1 (consistencia), Nielsen 1 y 4 | Las cifras coinciden y sabe cuándo terminó | Libro + Guía + Medido |
+| 43 | Fuera de la vista principal: la guía de pasos de cada modo, la línea de atajos, el "Modo: …" del pie, la nota del panel y "Resaltar lo revisado" (siguen en "Más apoyo") | Nielsen 8 y Johnson cap. 7: cada elemento compite por la atención. Las guías repetían las etapas y el modo ya se ve en la cabecera | Menos texto que leer para empezar | Guía + Libro |
+| 44 | "Buscar sinónimos" en estilo secundario | Hallazgo M7. Johnson cap. 7 (una llamada principal) y carga cognitiva | Queda claro cuál es la acción principal de la pantalla | Libro + Medido |
+| 45 | **Paleta Tinta**: la acción principal pasa a azul tinta casi negro (`#1F2A3D`) y el color queda solo para lo que significa algo | Metaanálisis de señalización (Richter et al., 2016): el color ayuda a aprender cuando señala información relevante y estorba cuando decora. Johnson cap. 4. Además, el teal anterior se confundía con el verde de Claridad con tritanopía (ΔE 4,1) | Menos saturación; los colores que ve siempre significan una categoría | Investigación + Libro + Medido |
+| 46 | **Categorías nuevas** derivadas de Okabe-Ito: Gramática naranja, Vocabulario azul, Tono magenta y Claridad verde azulado. Siguen con su forma propia | Johnson cap. 4 y WCAG 1.4.11: la marca de Claridad tenía 2,25:1 y ahora 4,95:1. La distinción mínima con daltonismo simulado pasó de ΔE 9,5 a 16,9 | Distingue las cuatro categorías con cualquier visión del color | Norma + Investigación + Medido |
+| 47 | **Sin rojo en las correcciones**: Gramática pasa a naranja, el texto original tachado a gris y "Rechazada" a neutro. El rojo queda solo para errores del sistema y ejemplos de "Evitar" | Dukes y Albanesi (2013) y Richards y Fink (2017): las correcciones en rojo se perciben como más duras. Johnson cap. 5: reservar el rojo para errores. "Mantener mi frase" es una decisión válida, no un error | La corrección se siente como ayuda y no como castigo; el rojo vuelve a significar "algo falló" | Investigación + Libro |
+| 48 | Los enlaces de texto van subrayados | WCAG 1.4.1: con el acento casi negro, el color ya no distingue un enlace del texto | Reconoce qué es pulsable | Norma |
+| 49 | Etiquetas en español ("Entrevistadora IA · Conversación", "Tutor IA · Lectura"), "Ver versiones", nombre accesible del botón de ayuda igual al texto visible y avisos sin "(mock)" | Hallazgos B1, B4 y B5. Nielsen 2 y 4; WCAG 2.5.3 | Lenguaje uniforme; quien usa control por voz puede decir "Ayuda para este paso" | Guía + Norma |
+| 50 | Botones "Guardar palabra" de 22 a 32 px | Regresión detectada en la auditoría al darle protagonismo al panel de Palabras clave. WCAG 2.5.8 y ley de Fitts | Guarda palabras sin errar el clic | Norma + Medido |
+| 51 | Logo visible en el inicio en celular | En el inicio no hay pastillas de modo, así que hay espacio para la identidad (Johnson cap. 1: coincidir con lo esperado) | Reconoce dónde está | Libro |
 
 ### Cambios con respaldo más débil
 - **#12 "Intenta escribirla tú":** se apoya en preprints de 2026 y en un prototipo (Writor). Es una hipótesis de diseño; no se midió su efecto sobre el aprendizaje.
 - **#13 y #14 (meta y cierre):** el respaldo es Johnson más la teoría de metas, que se citó de segunda mano. Falta comprobar con usuarios que la franja ayuda y no distrae.
 - **#18 "Modo evaluación":** es un criterio de diseño para este contexto académico, no una norma.
 
+### Límite del "Nuevo chat" en este demo
+Como los datos son de ejemplo, un chat nuevo parte siempre del mismo correo de muestra y reinicia el estado de la actividad actual (correcciones, ayuda, escenario). Además, todos los chats de una misma actividad comparten ese estado: elegir uno antiguo de la lista cambia a la actividad, pero no recupera su contenido. En un producto real cada chat guardaría su propio contenido; aquí se muestra el flujo, no el almacenamiento.
+
 ### Lo que se dejó como estaba, y por qué
 - **Niveles de ayuda (Pista → Reescritura):** la investigación consultada indica que el nivel del aprendiz modula el efecto de la retroalimentación, así que conviene que ella elija cuánta ayuda recibe.
 - **Una corrección a la vez:** reduce la carga cognitiva (Johnson cap. 7) y evita el muro de correcciones.
-- **Paleta con significado estable:** consistencia entre pantallas (Johnson cap. 1) y rojo reservado a gramática (cap. 5).
+- **Paleta con significado estable:** consistencia entre pantallas (Johnson cap. 1). En la cuarta ronda se cambiaron los colores, pero se mantuvo que cada categoría tenga siempre el mismo color y forma.
 - **Control de cada sugerencia con Deshacer:** Nielsen 3, ya cumplía.
 
 ### Dos puntos de la skill que aún no se cumplen del todo
@@ -201,7 +232,7 @@ La meta de la estudiante, que ordena todo lo demás, es **enviar un correo claro
 
 ## Lo que ya funcionaba bien (y se conservó)
 
-- **Paleta con significado estable** (rojo = gramática, azul = vocabulario, verde = progreso) siempre acompañada de texto.
+- **Paleta con significado estable**, siempre acompañada de texto. *Cuarta ronda:* los colores cambiaron (Gramática pasó de rojo a naranja, ver #45 a #47), y se mantiene que el significado de cada color sea estable.
 - **Corrección graduada** (Pista → Explicación → Ejemplo → Reescritura): reduce la carga y deja que la persona decida cuánta ayuda quiere.
 - **Una corrección a la vez** ("Paso 1 de 4") en lugar de un muro de correcciones.
 - **Control sobre cada sugerencia** ("Usar esta sugerencia", "Mantener mi frase", "Explícamelo de otra forma") con Deshacer y estados visibles.
@@ -410,6 +441,65 @@ Observación de la persona usuaria: los modos de práctica aparecían dos veces 
 | Avisos repetidos al cambiar de chat | Johnson cap. 1 (habituación) | Se anuncia solo a lectores de pantalla | Sin aviso visible |
 
 A 1280 px y más se ve la barra izquierda; en 1024 y 390 px se abre con el botón "Chats". Sin errores de consola ni scroll horizontal. La jerga visible en la vista inicial pasó a cero términos, y el contraste sigue en 0 de 73 textos bajo 4,5:1. Se limpió además el CSS sin uso del menú y de la franja. Capturas en `evidencia-simulacion/layout/`.
+
+## Cuarta ronda: inicio, pantalla enfocada y paleta
+
+Pedido de la persona usuaria: la pantalla estaba saturada, no había pantalla de inicio, y quería otros colores investigados para que no bajara la calidad. Eligió la paleta **A · Tinta** y el despeje **Enfocado** entre opciones con capturas comparativas (`evidencia-simulacion/paletas/`).
+
+### Investigación de color
+
+| Fuente | Qué dice | Cómo se aplicó |
+|---|---|---|
+| Dukes y Albanesi (2013), 199 estudiantes | Las correcciones en tinta roja generaron una impresión más negativa de quien corrige; recomiendan un color neutro | Gramática deja el rojo; el texto tachado pasa a gris |
+| Richards y Fink (2017), *International Journal of Communication* | La retroalimentación en rojo provocó percepciones más negativas que en verde o negro | Igual que la anterior |
+| Elliot et al. (2007) y réplicas | El rojo reduciría el rendimiento en contextos de logro, pero hay réplicas fallidas y metaanálisis contradictorios | **No** se usó como argumento: se cita solo para dejar constancia de que la evidencia es discutida |
+| Richter, Scheiter y Eitel (2016), metaanálisis de señalización (27 estudios, N = 2.464) | Las señales como el color mejoran el aprendizaje, con más efecto en principiantes; el color que destaca información irrelevante añade carga | El color se reserva para las categorías y el estado; la interfaz pasa a tonos neutros |
+| Paleta Okabe-Ito (Okabe e Ito; difundida por Wong, 2011) | Colores categóricos que se distinguen con los daltonismos más comunes | Base de las 4 categorías, oscurecidas para cumplir el contraste |
+| WCAG 2.2: 1.4.3, 1.4.11 y 1.4.1 | Texto ≥ 4,5:1; marcas y controles ≥ 3:1; no depender solo del color | Verificado token por token |
+
+Las fuentes de investigación se leyeron en resúmenes; antes de citarlas en una entrega conviene abrir el original.
+
+### Validación numérica (simulación de daltonismo con matrices de Machado y ΔE en CIELAB)
+
+| Medida | Paleta anterior | Paleta Tinta |
+|---|---|---|
+| Marca de Claridad frente al blanco | 2,25:1 (no cumple 1.4.11) | 4,95:1 |
+| Distinción mínima entre categorías y error, con cualquier daltonismo | ΔE 9,5 | ΔE 16,9 |
+| Primario frente a la categoría más parecida | ΔE 4,1 (teal frente a Claridad, tritanopía) | ΔE 27,5 |
+| Texto de cada categoría sobre su fondo | 4,80 a 7,03:1 | 5,27 a 7,10:1 |
+| Botón principal, texto blanco | 5,47:1 | 14,4:1 |
+
+Se descartó el **índigo** porque con deuteranopía se confunde con el azul de Vocabulario (ΔE 8,2).
+
+### Resultados medidos (antes → después de la ronda)
+
+| Medida | Antes | Después |
+|---|---|---|
+| Controles visibles en Redacción | 36 | 28 |
+| Botones primarios a la vez en Redacción | 3 | 2 |
+| Indicadores del mismo progreso en Redacción | 4 | 2 |
+| Ancho del chat a 1440 px | 852 px | 1024 px |
+| Alto del chat a 1366×768 / 1280×720 / 720×450 | 441 / 393 / 95 px | 517 / 469 / 148 px |
+| Encabezado `h1` | Ninguno | En el inicio |
+| Textos < 12 px, con contraste bajo o controles < 24 px en la vista normal | 0 / 0 / 1 | 0 / 0 / 0 |
+| Errores de consola | 0 | 0 |
+
+**Pendiente de esta ronda:** a 720×450 (zoom 200 %) el chat mide 148 px; mejoró, pero el hallazgo H1 sigue abierto. El interruptor "Resaltar lo revisado" (20 px) sigue igual, ahora dentro de "Más apoyo".
+
+## Quinta ronda: tareas renombradas, historial sin engaños y guardado de datos
+
+Pedido: que las tareas "se llamen como la interfaz sí las cumple" y dejarlas en un `.md` (`tareas.md`). Se aplicó en la interfaz y se verificó con 28 comprobaciones automatizadas (28 correctas).
+
+| # | Cambio | Por qué (principio de la skill) | Qué gana la estudiante | Respaldo |
+|---|---|---|---|---|
+| 52 | Las pastillas, el inicio y el historial usan los **nombres de las tareas** (*Revisión de correo*, *Práctica de conversación*, *Vocabulario en contexto*, *Dudas rápidas*) y el inicio muestra las **5 tareas** con objetivo y duración | Johnson cap. 1: el rótulo debe coincidir con lo que hace; cap. 8: la meta visible es la meta real. Nielsen 2 y 4 (mismo nombre en todas partes). Ley de Hick: 5 opciones agrupadas | Sabe qué tarea va a hacer y la reconoce en todas las pantallas | Libro + Guía + Medido |
+| 53 | La tarea 5 (*Ensayo de una presentación formal*) abre la práctica de conversación **con el escenario ya elegido**, y la meta cambia a "Ensayar tu presentación formal de 3 minutos" | Johnson cap. 8: una acción que lleva a su meta sin pasos extra. Nielsen 7 (atajo) | Empieza a ensayar con un clic | Libro + Guía + Medido |
+| 54 | Se quitaron del historial **"Reseña de una serie" y "Guion de exposición"**, que abrían el correo; se agregó "Presentación formal", que abre su escenario | Nielsen 4 y Johnson cap. 1: un chat con un título no puede mostrar otra cosa | No abre algo distinto de lo que eligió | Guía + Libro + Medido |
+| 55 | Se **quitó el botón de micrófono** y los textos que prometían voz | Nielsen 2 y 4: un control que graba 4 s y no produce nada es una promesa falsa. Johnson cap. 8: ejecutar sin evaluar corta el ciclo | La interfaz solo ofrece lo que hace | Guía + Libro + Medido |
+| 56 | **Guardado automático** en el navegador (palabras, chats, correcciones, escenario, preferencias) y "Borrar mis datos" en Configuración | Johnson tema 7: la memoria es imperfecta, el sistema debe guardar el progreso. Nielsen 9. `ia-confianza.md` §6 (privacidad: poder borrar lo guardado). Excepciones "pérdida de notas" y "plataforma falla" de la tabla de tareas | No pierde sus palabras al recargar; puede borrar sus datos | Libro + Guía + Medido |
+| 57 | Etiquetas y textos de apoyo ajustados a "práctica **escrita**" (placeholder, guía de pasos, chips) | Nielsen 2: el texto debe describir lo que se puede hacer | No espera una función de voz | Guía |
+
+**Medido:** 5 tareas visibles en el inicio, historial de 4 chats sin tareas inexistentes, la palabra guardada y las 4 correcciones aceptadas sobreviven a recargar, "Borrar mis datos" deja todo en cero y 0 errores de consola.
 
 ## Pendiente
 
