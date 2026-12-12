@@ -64,7 +64,7 @@
                 <span><b class="legend-sample hl-grammar">ab</b>Gramática</span>
                 <span><b class="legend-sample hl-vocab">ab</b>Vocabulario</span>
                 <span><b class="legend-sample hl-tone">ab</b>Tono</span>
-                <span><b class="legend-sample hl-clarity">ab</b>Claridad</span>
+                <span><b class="legend-sample hl-clarity">ab</b>Claridad y coherencia</span>
             </div>`;
     }
 
@@ -74,9 +74,8 @@
         const mode = D.modes[st.mode];
         const guidedTabs = {
             writing: ['text', 'rules'],
-            conversation: ['scenario', 'vocabulary'],
-            lessons: ['article', 'vocabulary'],
-            questions: ['answers', 'sources']
+            errors: ['rtext', 'errlist', 'rule'],
+            lessons: ['reading', 'vocabulary']
         };
         const allowed = guidedTabs[st.mode] || [mode.tabs[0].id];
         if (st.detailsLevel === 2) {
@@ -101,12 +100,12 @@
             plan: 'Revisar los pasos de la tarea.',
             path: 'Ver tu ruta y el avance de cada paso.',
             changes: 'Consultar decisiones y comparar versiones.',
-            scenario: 'Cambiar el contexto de la conversación.',
+            errlist: 'Ver tus errores y su estado.',
+            rule: 'Leer la regla del error que practicas.',
             vocabulary: 'Guardar y repasar palabras del contexto.',
+            rtext: 'Ver tu texto original, con marcas o con tus cambios.',
+            reading: 'Ver tus ideas principales, oraciones analizadas y respuestas.',
             progress: 'Consultar tu avance de aprendizaje.',
-            article: 'Leer el texto y explorar palabras.',
-            answers: 'Revisar respuestas frecuentes.',
-            sources: 'Consultar el origen de una explicación.'
         };
         return descriptions[id] || 'Abrir esta vista de apoyo.';
     }
@@ -131,8 +130,45 @@
     }
 
     /* ---------------- Contenido por tab ---------------- */
+    /* Tu propio correo (el que pegaste en el chat), con marcas o con tus cambios */
+    /* Un texto revisado (Producir o Revisar): original, con marcas o con tus cambios (0.3.1 y 0.3.8) */
+    function reviewedTextHtml(st, R, progress) {
+        const G = R.genre();
+        const v = st.version === 'final' || st.version === 'original' ? st.version : 'draft';
+        const tab = (id, label) => `<button class="version-tab ${v === id ? 'is-active' : ''}" data-action="set-version" data-version="${id}" aria-pressed="${v === id}">${label}</button>`;
+        return `
+            <div class="panel-head"><div><h3>${G.Noun}</h3><p>${escapeHtml(progress)}</p></div></div>
+            <div class="version-tabs" role="group" aria-label="Versiones de ${G.noun}">${tab('original', 'Original')}${tab('draft', 'Con marcas')}${tab('final', 'Con tus cambios')}</div>
+            <div class="text-box" lang="en">${R.panelHtml(v)}</div>
+            ${v === 'draft' ? legend() : ''}`;
+    }
+    function renderOwnTextPanel(st) {
+        const W = window.Writing;
+        if (!st.wr) {
+            const plan = W.planHtml();
+            return `<div class="panel-head"><div><h3>${plan ? 'Tu plan' : 'Tu texto'}</h3><p>${escapeHtml(W.status().progress)}</p></div></div>
+                ${plan || '<p class="muted-text">Cuando me digas qué vas a escribir, aquí verás tu plan, tus ideas y tu esquema. Cuando envíes tu borrador, aparecerá con sus marcas y con los cambios que decidas.</p>'}`;
+        }
+        return reviewedTextHtml(st, W.reviewer, W.status().progress);
+    }
+    /* Revisar: tu texto y, debajo, tu registro de errores (0.3.7) */
+    function renderRTextPanel() {
+        const st = S.get(); const E = window.Errors; const gs = E.groups();
+        const reg = `<div class="panel-note"><strong>Tu registro de errores</strong><p>${gs.length ? `${gs.length} ${gs.length === 1 ? 'tipo' : 'tipos'} · ${gs.filter((g) => g.e.status === 'pending').length} ${gs.filter((g) => g.e.status === 'pending').length === 1 ? 'pendiente' : 'pendientes'}` : 'Vacío: se llena con las correcciones que aplicas.'}</p></div>${gs.length ? E.listHtml(gs.slice(0, 4)) : ''}`;
+        if (!st.rv) return `<div class="panel-head"><div><h3>Tu texto</h3><p>Todavía no lo pegaste</p></div></div>
+            <p class="muted-text">Pega en el chat tu correo, cuento u otro texto en inglés. Aquí verás el original, las marcas y tu versión con los cambios que decidas.</p>${reg}`;
+        return reviewedTextHtml(st, E.reviewer, E.reviewer.status().progress) + reg;
+    }
+    /* Comprender: lo que vas logrando con tu lectura */
+    function renderReadingPanel() {
+        const html = window.Vocab.summaryHtml();
+        return `<div class="panel-head"><div><h3>Tu lectura</h3><p>${html ? 'Lo que vas entendiendo del texto' : 'Todavía no pegaste un texto'}</p></div></div>
+            ${html || '<p class="muted-text">Pega un texto en inglés en el chat. Aquí quedarán sus datos, tus ideas principales, las oraciones que analices y tus respuestas.</p>'}`;
+    }
+
     function renderTextPanel() {
         const st = S.get();
+        if (!(st.wDemoAt >= 0 && !st.wr)) return renderOwnTextPanel(st);
         const inspected = st.inspected.length;
         const versions = [
             { id: 'original', label: 'Original' },
@@ -168,7 +204,7 @@
             </div>
             <div class="panel-actions">
                 <button class="btn" data-action="open-synonyms">${I.search(14)} Buscar sinónimos</button>
-                <button class="btn" data-action="open-export">${I.export(14)} Exportar resumen</button>
+                <button class="btn" data-action="open-export">${I.export(14)} Resumen de tus cambios</button>
             </div>
         `;
     }
@@ -304,179 +340,90 @@
                 }).join('')}
             </div>
             <div class="panel-actions">
-                <button class="btn btn-primary" data-action="open-export">${I.export(14)} Exportar cambios</button>
+                <button class="btn btn-primary" data-action="open-export">${I.export(14)} Resumen de tus cambios</button>
             </div>
         `;
     }
 
-    function renderScenarioPanel() {
-        const st = S.get();
+    /* ---------------- Tarea 2: errores frecuentes ---------------- */
+    function renderErrListPanel() {
+        const E = window.Errors;
+        const gs = E.groups();
         return `
             <div class="panel-head">
-                <div><h3>Escenario</h3><p>Contexto de la conversación</p></div>
-                <span class="paper-tag">Gu et al. · contexto</span>
+                <div><h3>Tu registro de errores</h3><p>Salen de las correcciones que aplicas al revisar tus textos</p></div>
             </div>
-            <div class="stack">
-                ${D.scenarios.map((s) => `
-                    <button class="scenario-card ${st.scenario === s.id ? 'is-active' : ''}" data-action="select-scenario" data-scenario="${s.id}">
-                        <span class="scenario-icon">${(I[s.icon] || I.message)(18)}</span>
-                        <span>
-                            <strong>${s.name}</strong>
-                            <span>${s.goal}</span>
-                        </span>
-                    </button>
-                `).join('')}
-            </div>
-            <div class="panel-note">
-                <strong>Plan de la sesión</strong>
-                <p>${D.scenarios.find((s) => s.id === st.scenario).prompts.length} preguntas · 5–10 minutos · nivel B1–B2.</p>
-            </div>
-        `;
-    }
-
-    function renderVocabularyPanel() {
-        const st = S.get();
-        if (st.mode === 'lessons') return renderSavedWordsPanel();
-        const scenario = D.scenarios.find((s) => s.id === st.scenario);
-        const words = scenario.vocab.map((w, i) => ({ word: w, meaning: ['experiencia', 'fortalezas', 'metas', 'puesto', 'reto', 'trabajo en equipo'][i] || 'palabra clave', example: '' }));
-
-        return `
-            <div class="panel-head">
-                <div><h3>Palabras clave</h3><p>Úsalas en tus respuestas y guárdalas para repasar</p></div>
-                <span class="paper-tag">LightVA · insights</span>
-            </div>
-            <div class="stack">
-                ${words.map((w) => `
-                    <article class="word-card ${st.savedWords.includes(w.word) ? 'is-saved' : ''}">
-                        <div class="word-top">
-                            <strong>${w.word}</strong>
-                            <button class="mini-btn" data-action="save-word" data-word="${w.word}" aria-label="Guardar ${w.word}">${st.savedWords.includes(w.word) ? I.check(13) : I.plus(13)}</button>
-                        </div>
-                        <p>${w.meaning}</p>
-                        ${w.example ? `<p class="muted-text italic">“${w.example}”</p>` : ''}
-                    </article>
-                `).join('')}
-            </div>
-            <p class="panel-note">Guardadas: ${st.savedWords.length || 'ninguna'} · se añaden a tu repaso.</p>
-        `;
-    }
-
-    function renderSavedWordsPanel() {
-        const st = S.get();
-        const saved = D.article.words.filter((w) => st.savedWords.includes(w.word));
-        return `
-            <div class="panel-head">
-                <div><h3>Tus palabras</h3><p>Las que guardas de la lectura, para repasar</p></div>
-            </div>
-            ${saved.length ? `
-                <div class="stack">
-                    ${saved.map((w) => `
-                        <article class="word-card is-saved">
-                            <div class="word-top"><strong>${w.word}</strong></div>
-                            <p>${w.meaning}</p>
-                            <p class="muted-text italic">“${w.example}”</p>
-                        </article>`).join('')}
-                </div>` : `
+            ${gs.length ? E.listHtml(gs) : `
                 <div class="empty-state">
-                    <strong>Todavía no guardas palabras</strong>
-                    <p>Elige una palabra de la lectura y pulsa “Guardar palabra”. Aparecerá aquí para repasarla.</p>
+                    <strong>Todavía no tienes errores guardados</strong>
+                    <p>Aplica una corrección al revisar un texto, o haz el diagnóstico de 5 oraciones en el chat.</p>
+                </div>`}
+        `;
+    }
+
+    function renderRulePanel() {
+        const st = S.get();
+        const r = st.errRule && window.Exercises.RULES[st.errRule];
+        return `
+            <div class="panel-head">
+                <div><h3>La regla</h3><p>${r ? r.name : 'Elige un error para ver su regla'}</p></div>
+            </div>
+            ${r ? `<p>${r.why}</p>${window.Errors.exHtml(escapeHtml(r.bad), escapeHtml(r.good))}<p class="muted-text">Mirarla durante la práctica cuenta como ayuda solo si pides la pista en el chat.</p>` : ''}
+        `;
+    }
+
+    /* ---------------- Tarea 3: tus palabras (las que registras en el chat) ---------------- */
+    function renderVocabularyPanel() {
+        const words = S.get().vocabWords;
+        return `
+            <div class="panel-head">
+                <div><h3>Tus palabras</h3><p>Las que registras en el chat, con su oración</p></div>
+            </div>
+            ${words.length ? `
+                <div class="stack">
+                    ${words.map((w) => `
+                        <article class="word-card is-saved">
+                            <div class="word-top"><strong lang="en">${escapeHtml(w.word)}</strong><span class="voc-state ${w.practicedAt ? 'is-used' : ''}">${w.practicedAt ? 'Usada' : 'Nueva'}</span></div>
+                            <p>${escapeHtml(w.meaning)}</p>
+                            <p class="muted-text" lang="en">“${escapeHtml(w.sentence)}”</p>
+                            ${w.own ? `<p class="voc-own" lang="en"><span class="sr-only">Tu oración: </span>${escapeHtml(w.own)}</p>` : ''}
+                        </article>`).join('')}
+                </div>
+                <div class="panel-actions"><button class="btn" data-action="vocab-csv">${I.export(14)} Descargar (CSV)</button></div>` : `
+                <div class="empty-state">
+                    <strong>Todavía no tienes palabras</strong>
+                    <p>Pega un texto en el chat y marca las palabras que no conozcas. Aquí aparecerán con su significado.</p>
                 </div>`}
         `;
     }
 
     function renderProgressPanel() {
         const st = S.get();
-        const saved = st.savedWords.length;
+        const words = st.vocabWords.length;
+        const used = st.vocabWords.filter((w) => w.practicedAt).length;
+        const bank = Object.keys(st.errBank).map((id) => ({ id, e: st.errBank[id], r: window.Exercises.RULES[id] })).filter((x) => x.r);
+        const done = bank.filter((x) => x.e.status === 'done');
+        const applied = [st.wr, st.rv].filter(Boolean).reduce((n, w) => n + w.issues.filter((i) => i.status === 'accepted').length, 0);
         return `
             <div class="panel-head">
-                <div><h3>Tu progreso</h3><p>Esta semana</p></div>
-                <span class="paper-tag">WoZ · rigor</span>
+                <div><h3>Tu progreso</h3><p>Lo que hiciste en este navegador</p></div>
             </div>
             <div class="stat-grid">
-                <div class="stat-card"><strong>14</strong><span>palabras nuevas</span></div>
-                <div class="stat-card"><strong>5</strong><span>errores superados</span></div>
-                <div class="stat-card"><strong>38</strong><span>min hablados</span></div>
+                <div class="stat-card"><strong>${words}</strong><span>palabras guardadas</span></div>
+                <div class="stat-card"><strong>${done.length} de ${bank.length}</strong><span>errores superados</span></div>
+                <div class="stat-card"><strong>${applied}</strong><span>cambios aplicados a tus textos</span></div>
             </div>
             <div class="goal-box">
-                <div class="coverage-head"><span>Meta: 20 palabras nuevas</span><strong>${14 + saved} / 20</strong></div>
-                <div class="coverage-bar"><span style="width:${Math.min(((14 + saved) / 20) * 100, 100)}%"></span></div>
-                <p class="muted-text">Guardaste ${saved} palabra${saved === 1 ? '' : 's'} en esta sesión.</p>
+                <div class="coverage-head"><span>Palabras que ya usaste en una oración tuya</span><strong>${used} / ${words}</strong></div>
+                <div class="coverage-bar"><span style="width:${words ? Math.round((used / words) * 100) : 0}%"></span></div>
             </div>
             <div class="panel-note">
-                <strong>Errores que dejaron de aparecer</strong>
-                <p>“I am agree” · 4 días sin repetirse.</p>
-            </div>
-            <div class="panel-actions">
-                <button class="btn" data-action="open-progress">Ver detalle</button>
+                <strong>Errores superados</strong>
+                <p>${done.length ? done.map((x) => x.r.name).join(' · ') : 'Todavía ninguno. Practica un error hasta lograr 4 de 5 sin pista.'}</p>
             </div>
         `;
     }
 
-    function renderArticlePanel() {
-        const st = S.get();
-        const selected = st.selectedWord ? D.article.words.find((w) => w.word === st.selectedWord) : null;
-        return `
-            <div class="panel-head">
-                <div><h3>${D.article.title}</h3><p>${D.article.source}</p></div>
-                <span class="paper-tag">LightVA · data lens</span>
-            </div>
-            <div class="article-box">
-                ${D.article.paragraphs.map((p, pi) => `<p>${pi === 0 ? p : p}</p>`).join('')}
-            </div>
-            <p class="panel-note">Selecciona una palabra del artículo para ver su significado en contexto.</p>
-            <div class="word-picker">
-                ${D.article.words.map((w) => `<button class="word-chip ${st.selectedWord === w.word ? 'is-active' : ''}" data-action="select-word" data-word="${w.word}">${w.word}</button>`).join('')}
-            </div>
-            ${selected ? `
-                <div class="word-detail">
-                    <div class="word-detail-head"><strong>${selected.word}</strong><span>Significado en este artículo</span></div>
-                    <p><b>Significado:</b> ${selected.meaning}</p>
-                    <div class="word-example featured"><span>En el artículo</span>“${selected.example}”</div>
-                    <div class="word-extra-example"><span>Otro ejemplo</span>“${selected.examples[0]}”</div>
-                    <p class="word-use"><b>Cómo se usa:</b> ${selected.use}</p>
-                    <div class="word-detail-actions">
-                        <button class="btn btn-primary" data-action="open-word-examples" data-word="${selected.word}">Ver más ejemplos</button>
-                        <button class="btn" data-action="save-word" data-word="${selected.word}">${I.plus(14)} Guardar palabra</button>
-                    </div>
-                </div>
-            ` : ''}
-        `;
-    }
-
-    function renderAnswersPanel() {
-        const msgs = S.get().messages.questions;
-        const pairs = [];
-        msgs.forEach((m, i) => {
-            if (m.role === 'user' && msgs[i + 1] && msgs[i + 1].role === 'ai') pairs.push({ q: m.text, a: msgs[i + 1].text });
-        });
-        return `
-            <div class="panel-head">
-                <div><h3>Tus dudas</h3><p>Lo que ya resolviste en esta sesión</p></div>
-            </div>
-            ${pairs.length ? `
-                <div class="stack">
-                    ${pairs.map((x) => `<article class="qa-card"><strong>${escapeHtml(x.q)}</strong><p>${escapeHtml(x.a)}</p></article>`).join('')}
-                </div>` : `
-                <div class="empty-state">
-                    <strong>Aún no hay dudas resueltas</strong>
-                    <p>Escribe tu duda en el chat o prueba una de las preguntas rápidas. La respuesta quedará guardada aquí.</p>
-                </div>`}
-        `;
-    }
-
-    function renderSourcesPanel() {
-        return `
-            <div class="panel-head">
-                <div><h3>Fuentes</h3><p>De dónde sale cada respuesta</p></div>
-                <span class="paper-tag">WoZ · rigor</span>
-            </div>
-            <div class="stack">
-                <div class="source-card"><strong>Cambridge Grammar</strong><span>Uso de “agree” y verbos estativos.</span><span class="source-tag">verificado</span></div>
-                <div class="source-card"><strong>Longman Dictionary</strong><span>Matices entre “important” y “relevant”.</span><span class="source-tag">verificado</span></div>
-                <div class="source-card"><strong>British Council</strong><span>Pronunciación de “comfortable” en inglés británico.</span><span class="source-tag">mock</span></div>
-            </div>
-        `;
-    }
 
     function renderAsideContent() {
         const tab = S.get().tab;
@@ -489,15 +436,13 @@
             plan: renderPlanPanel,
             path: renderPathPanel,
             changes: renderChangesPanel,
-            scenario: renderScenarioPanel,
+            errlist: renderErrListPanel,
+            rule: renderRulePanel,
             vocabulary: renderVocabularyPanel,
             progress: renderProgressPanel,
-            article: renderArticlePanel,
-            answers: renderAnswersPanel,
-            sources: renderSourcesPanel
+            rtext: renderRTextPanel,
+            reading: renderReadingPanel
         };
-        if (mode === 'lessons' && tab === 'vocabulary') return renderVocabularyPanel();
-        if (mode === 'conversation' && tab === 'vocabulary') return renderVocabularyPanel();
         return (map[tab] || renderTextPanel)();
     }
 
@@ -505,10 +450,9 @@
     function historyGroupsHtml() {
         const st = S.get();
         const groups = [
-            { mode: 'writing', label: 'Revisión de correo', icon: 'doc' },
-            { mode: 'conversation', label: 'Práctica de conversación', icon: 'message' },
-            { mode: 'lessons', label: 'Vocabulario en contexto', icon: 'book' },
-            { mode: 'questions', label: 'Dudas rápidas', icon: 'search' }
+            { mode: 'lessons', label: 'Comprender', icon: 'book' },
+            { mode: 'writing', label: 'Producir', icon: 'doc' },
+            { mode: 'errors', label: 'Revisar', icon: 'tag' }
         ];
         const currentMode = st.historyMode || st.mode;
         const orderedGroups = groups.slice().sort((a, b) => (a.mode === currentMode ? -1 : b.mode === currentMode ? 1 : 0));
@@ -555,9 +499,17 @@
         `;
     }
 
+    /* Un consejo por tarea, ligado a su aprendizaje (Causalidad__Cobertura_y_Bugs__Copy_.md) */
+    const HELP = {
+        writing: { title: 'Planifica antes de escribir.', text: 'Define el tipo de texto, haz una lluvia de ideas y ordénalas en un esquema. Después escribe tu borrador y decide cada sugerencia.', asks: ['Tengo que escribir un cuento corto', '¿Cómo empiezo un correo formal?', 'Ver un modelo'] },
+        errors: { title: 'Primero encuéntralo tú.', text: 'Antes de aplicar una sugerencia, lee la pista y busca por qué está mal: lo que descubres tú se recuerda mejor.', asks: ['¿Cuándo uso since y for?', 'Ver mi registro', 'Ponme a prueba'] },
+        lessons: { title: 'Lee primero el texto completo.', text: 'Busca la idea de cada párrafo antes de traducir palabras: el significado depende del contexto.', asks: ['¿Qué significa deadline?', 'Explícame esta oración: The decision was postponed until next term.'] }
+    };
+
     function renderSuggestions() {
         const st = S.get();
         if (st.detailsLevel < 3) {
+            const tip = HELP[st.mode] || HELP.writing;
             return `
                 <div class="popover-head">
                     <h4>Una forma de avanzar</h4>
@@ -565,9 +517,10 @@
                 </div>
                 <div class="learner-tip">
                     <span class="suggestion-icon">${I.lightbulb(16)}</span>
-                    <div><strong>Piensa antes de aceptar.</strong><p>Lee la pista, intenta explicar el cambio con tus propias palabras y luego decide.</p></div>
+                    <div><strong>${tip.title}</strong><p>${tip.text}</p></div>
                 </div>
-                <button class="btn btn-ghost full" data-action="set-help" data-help="explicacion">Mostrar explicación</button>
+                <p class="help-asks-label">Puedes pedirme, por ejemplo:</p>
+                <div class="chip-row help-asks">${tip.asks.map((a) => `<button class="chip" data-action="fill-input" data-text="${a}">${I.message(12)} ${a}</button>`).join('')}</div>
             `;
         }
         return `
@@ -610,7 +563,7 @@
                     <span class="paper-tag">WaitGPT</span>
                     <span class="papers-more">ver mapa</span>
                 </button>
-                <button class="btn btn-primary full" data-action="open-export">${I.export(14)} Exportar resumen</button>
+                <button class="btn btn-primary full" data-action="open-export">${I.export(14)} Resumen de tus cambios</button>
                 <div class="aside-footer-row">
                     <button class="text-btn" data-action="open-protocol">${I.shield(13)} Protocolo WoZ</button>
                     <button class="text-btn" data-action="open-debriefing">${I.info(13)} Debriefing</button>

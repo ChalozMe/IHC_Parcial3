@@ -13,6 +13,7 @@
     const Graph = window.Graph;
 
     let modalOpen = false;
+    let lastFocus = null;
     let pendingCriteria = null;
     let toastTimer = null;
 
@@ -47,15 +48,12 @@
         if (btn) btn.setAttribute('aria-expanded', String(st.suggestionsOpen));
 
         const input = $('#chat-input');
-        if (input) input.placeholder = D.modes[st.mode].placeholder;
+        if (input) input.placeholder = st.view === 'home' ? 'Ej.: Tengo que escribir un correo formal' : D.modes[st.mode].placeholder;
     }
 
     function renderStagebar() {
         const st = S.get();
         const mode = D.modes[st.mode];
-        // El control superior siempre abre el proceso; el botón del aside controla sus vistas.
-        const detailAction = 'open-process-tools';
-        const detailLabel = 'Ver proceso';
         const stages = mode.stages.map((label, index) => {
             const state = index < st.activeStage ? 'is-done' : index === st.activeStage ? 'is-active' : '';
             return `
@@ -70,27 +68,23 @@
         const el = $('#stagebar');
         if (!el) return;
         el.innerHTML = `
+            ${st.view === 'work' ? `<h1 class="sr-only">${mode.title}</h1>` : ''}
             <div class="stages" role="list" aria-label="Etapas de la tarea">${stages}</div>
             <div class="stage-actions">
-                <button class="stage-link" data-action="edit-plan">Editar plan</button>
-                <button class="stage-btn" data-action="create-branch">${I.branch(14)} Probar otra versión</button>
-                <button class="stage-icon" data-action="play-analysis">${I.play(14)} Reproducir</button>
-                <button class="details-toggle" data-action="${detailAction}">${detailLabel}</button>
                 <button class="sheet-toggle" data-action="toggle-sheet" aria-controls="side-panel" aria-expanded="${st.sheetOpen}">${I.layers(14)} Apoyo</button>
             </div>
         `;
     }
 
-    /* Las 5 tareas del proyecto, con el nombre y el objetivo que la interfaz sí cumple */
+    /* Las 3 subtareas de la Tarea 0 (Causalidad__Cobertura_y_Bugs__Copy_.md) */
     const GOALS = {
-        writing: 'Dejar tu correo claro, cortés y listo para enviar',
-        conversation: 'Practicar tus respuestas en un escenario',
-        lessons: 'Aprender las palabras del artículo en contexto',
-        questions: 'Resolver tu duda y volver a tu práctica'
+        writing: 'Producir un texto en inglés',
+        errors: 'Revisar tu texto, entender tus errores y no repetirlos',
+        lessons: 'Comprender un texto en inglés: ideas, vocabulario y gramática'
     };
 
     function goalFor(st) {
-        if (st.mode === 'conversation' && st.scenario === 'presentation') return 'Ensayar tu presentación formal de 3 minutos';
+        if (st.mode === 'writing' && window.Writing.goal) return window.Writing.goal();
         return GOALS[st.mode];
     }
 
@@ -100,25 +94,23 @@
         const st = S.get();
         let progress;
         let next;
-        if (st.mode === 'writing') {
+        if (st.mode === 'writing' && !(st.wDemoAt >= 0 && !st.wr)) {
+            const w = window.Writing.status();
+            progress = w.progress;
+            next = w.next;
+        } else if (st.mode === 'writing') {
             const pending = D.corrections.filter((c) => (st.statuses[c.id] || 'pending') === 'pending');
             const done = D.corrections.length - pending.length;
             progress = `${done} de ${D.corrections.length} correcciones revisadas`;
-            next = pending.length ? `Siguiente: ${pending[0].title}` : 'Todo revisado: copia tu correo o pasa a Cerrar';
-        } else if (st.mode === 'conversation') {
-            const scenario = D.scenarios.find((s) => s.id === st.scenario) || D.scenarios[0];
-            const n = (st.promptIndex || 0) + 1;
-            progress = `Pregunta ${n} de ${scenario.prompts.length} · ${scenario.name}`;
-            next = n < scenario.prompts.length ? 'Responde y pulsa “Siguiente pregunta”' : 'Última pregunta: responde y elige otro escenario';
-        } else if (st.mode === 'lessons') {
-            const saved = D.article.words.filter((w) => st.savedWords.includes(w.word)).length;
-            progress = `${saved} de ${D.article.words.length} palabras guardadas`;
-            next = saved < D.article.words.length ? 'Elige una palabra de la lectura' : 'Lectura completa: repasa tus palabras';
+            next = pending.length ? `Siguiente: ${pending[0].title}` : 'Todo revisado: copia tu correo y envíalo';
+        } else if (st.mode === 'errors') {
+            const e = window.Errors.status();
+            progress = e.progress;
+            next = e.next;
         } else {
-            const msgs = st.messages.questions;
-            const solved = msgs.filter((m, i) => m.role === 'user' && msgs[i + 1] && msgs[i + 1].role === 'ai').length;
-            progress = `${solved} ${solved === 1 ? 'duda resuelta' : 'dudas resueltas'}`;
-            next = solved ? 'Vuelve a tu práctica cuando quieras' : 'Escribe tu duda o usa una pregunta rápida';
+            const v = window.Vocab.status();
+            progress = v.progress;
+            next = v.next;
         }
         el.innerHTML = `
             <span class="goal-label">Tu meta</span>
@@ -174,62 +166,112 @@
 
     /* ---------------- Inicio ---------------- */
     const TASKS = [
-        { mode: 'writing', icon: 'doc', name: 'Revisión de un correo formal', goal: 'Revisa un correo de solicitud para que sea claro y cortés, y cópialo listo para enviar.', time: '10–15 min' },
-        { mode: 'conversation', icon: 'message', name: 'Práctica de conversación escrita', goal: 'Responde por escrito las preguntas de un escenario (entrevista, café) con pistas y palabras clave.', time: '5–10 min' },
-        { mode: 'lessons', icon: 'book', name: 'Vocabulario en contexto', goal: 'Lee un artículo, mira el significado de las palabras en su contexto y guárdalas para repasar.', time: '5–10 min' },
-        { mode: 'questions', icon: 'search', name: 'Dudas rápidas', goal: 'Resuelve una duda de gramática o vocabulario con una explicación corta y un ejemplo.', time: '2–5 min' },
-        { mode: 'conversation', scenario: 'presentation', icon: 'layers', name: 'Ensayo de una presentación formal', goal: 'Practica las preguntas de una presentación de 3 minutos con sus palabras clave.', time: '5–10 min' }
+        { mode: 'lessons', icon: 'book', name: 'Comprender', goal: 'Lee un texto, saca sus ideas principales, entiende el vocabulario y la gramática, y comprueba lo que entendiste.', time: '10–15 min' },
+        { mode: 'writing', icon: 'doc', name: 'Producir', goal: 'Planifica y escribe un correo, un cuento u otro texto en inglés, con su estructura y vocabulario.', time: '10–15 min' },
+        { mode: 'errors', icon: 'tag', name: 'Revisar', goal: 'Revisa tu texto por vocabulario, gramática y coherencia, registra tus errores y practícalos.', time: '5–10 min' }
     ];
 
-    function renderHome() {
-        const el = $('#home');
-        if (!el) return;
+    /* ---------------- Inicio dentro del mismo chat ----------------
+       La persona escribe lo que necesita en el campo de siempre. La IA
+       detecta la tarea y la vista se adapta en el mismo lugar: aparecen
+       etapas, meta y panel. Solo pregunta si el prompt es ambiguo. */
+    function startHtml() {
         const st = S.get();
-        el.hidden = st.view !== 'home';
-        if (st.view !== 'home') return;
+        const msgs = st.homeMsgs || [];
         const active = st.sessions.find((s) => s.active) || st.sessions[0];
-        const done = Object.values(st.statuses).filter((s) => s !== 'pending').length;
-        const resume = active.mode === 'writing' ? `${done} de 4 correcciones revisadas` : D.modes[active.mode].title;
-        el.innerHTML = `
-            <div class="home-inner">
-                <h1 id="home-title">¿Qué quieres practicar hoy?</h1>
-                <p class="home-lead">Sesiones cortas de 5 a 15 minutos. El tutor te da pistas y te explica por qué; tú decides qué cambiar.</p>
-
-                <section class="home-continue" aria-labelledby="continue-title">
-                    <div>
-                        <h2 id="continue-title" class="home-eyebrow">Continuar donde lo dejaste</h2>
-                        <strong>${active.title}</strong>
-                        <span>${resume} · ${active.meta}</span>
-                    </div>
-                    <button class="btn btn-primary btn-lg" data-action="continue-session">Continuar ${I.arrowRight(16)}</button>
-                </section>
-
-                <section aria-labelledby="modes-title">
-                    <h2 id="modes-title" class="home-section-title">O empieza otra actividad</h2>
-                    <div class="home-modes">
-                        ${TASKS.map((t) => `
-                            <button class="home-mode" data-action="start-mode" data-mode="${t.mode}" ${t.scenario ? `data-scenario="${t.scenario}"` : ''}>
-                                <span class="home-mode-icon">${(I[t.icon] || I.doc)(20)}</span>
-                                <span class="home-mode-body">
-                                    <strong>${t.name}</strong>
-                                    <span>${t.goal}</span>
-                                    <small>${t.time}</small>
-                                </span>
-                            </button>`).join('')}
-                    </div>
-                </section>
-
-                <section class="home-about" aria-labelledby="about-title">
-                    <h2 id="about-title" class="home-section-title">Cómo te ayuda el tutor</h2>
-                    <ul>
-                        <li><strong>Primero pistas.</strong> Te da una pista antes que la respuesta, y tú eliges cuánta ayuda quieres.</li>
-                        <li><strong>Explica cada cambio.</strong> Cada corrección trae su regla y un ejemplo.</li>
-                        <li><strong>Puede equivocarse.</strong> Tú decides qué aceptar; siempre puedes deshacer.</li>
-                    </ul>
-                </section>
+        const examples = window.Tasks.all().map((t) => t.examples[0]).filter(Boolean);
+        return `
+            <div class="start-hero">
+                <h1 id="home-title">¿Qué necesitas hacer en inglés?</h1>
+                <p class="home-lead">Cuéntamelo con tus palabras o pega tu texto aquí abajo. Me adapto a lo que necesitas: comprender un texto, producir el tuyo (un correo, un cuento u otro) o revisarlo.</p>
+                ${msgs.length ? '' : `
+                <div class="home-examples" role="group" aria-label="Ejemplos de lo que puedes escribir">
+                    <span class="home-eyebrow">Prueba con</span>
+                    <div class="chip-row">${examples.map((e) => `<button class="chip" data-action="fill-input" data-text="${escapeHtml(e)}">${I.message(12)} ${escapeHtml(e)}</button>`).join('')}</div>
+                </div>
+                ${active ? `<p class="home-continue-line">${I.arrowRight(13)} <button class="text-btn" data-action="continue-session">Continuar “${escapeHtml(active.title)}”</button></p>` : ''}`}
             </div>
-        `;
+            ${msgs.map((m, i) => Chat.messageHtml(m, i)).join('')}
+            ${st.homeTyping ? `
+            <div class="bubble ai typing" aria-label="La IA está escribiendo">
+                <div class="bubble-label">TUTOR IA · ESCRIBIENDO</div>
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>` : ''}`;
     }
+
+    let startTimer = null;
+    const chipOf = (text, action, id, icon) => ({ icon: icon || 'arrowRight', text, action, id, kind: 'info' });
+    function startSend(text) {
+        const st = S.get();
+        if (st.homeTyping) return;
+        S.set({ homeMsgs: (st.homeMsgs || []).concat({ role: 'user', text }), homeTyping: true, routeSeed: text });
+        Chat.scrollToBottom();
+        window.clearTimeout(startTimer);
+        startTimer = window.setTimeout(() => {
+            const r = window.Intent.route(text);
+            if (r.task) { S.set({ homeTyping: false }); adaptTo(r.task.id); return; }
+            const reply = { role: 'ai', label: 'TUTOR IA', replies: true, chips: [] };
+            if (r.candidates.length) {
+                Object.assign(reply, {
+                    text: 'Puedo ayudarte de varias formas. ¿Qué quieres hacer primero?',
+                    html: `<ul class="home-options">${r.candidates.map((t) => `<li><strong>${t.name}:</strong> ${t.pitch}.</li>`).join('')}</ul>`,
+                    chips: r.candidates.map((t) => chipOf(t.name, 'route-go', t.id))
+                });
+            } else {
+                Object.assign(reply, {
+                    text: 'No entendí qué necesitas. Cuéntame qué tienes que hacer en inglés; por ejemplo:',
+                    chips: window.Tasks.all().map((t) => chipOf(t.examples[0], 'fill-input', t.examples[0], 'message'))
+                });
+            }
+            S.set({ homeMsgs: S.get().homeMsgs.concat(reply), homeTyping: false });
+            say(reply.text);
+            Chat.scrollToBottom();
+        }, S.get().reduceMotion ? 150 : 700);
+    }
+
+    /* La vista se adapta a la tarea: mismo chat y mismo campo, con etapas, meta y panel de esa tarea */
+    function adaptTo(id, text) {
+        const task = window.Tasks.get(id);
+        if (!task) return;
+        const st = S.get();
+        const seed = text || st.routeSeed || st.lastSeed;
+        st.seeding = !!seed;                     // la tarea no saluda: empieza con tu prompt
+        switchMode(id);
+        S.set({ view: 'work', historyMode: id, homeMsgs: [], homeTyping: false });
+        newChat({ quiet: true });
+        if (seed) task.module.seed(seed);
+        S.get().seeding = false;
+        // aviso de la adaptación, con la opción de cambiar
+        const others = window.Tasks.all().filter((t) => t.id !== id);
+        S.get().messages[id].push({
+            role: 'ai', note: true, label: 'TUTOR IA', replies: true,
+            text: `Estoy en modo ${task.name}. ¿Buscabas otra cosa?`,
+            chips: others.map((t) => chipOf(`Cambiar a ${t.name}`, 'route-go', t.id, 'refresh'))
+        });
+        S.set({ routeSeed: '', lastSeed: seed || '' });
+        if (!st.reduceMotion) {
+            document.body.classList.add('just-adapted');
+            window.setTimeout(() => document.body.classList.remove('just-adapted'), 700);
+        }
+        Chat.scrollToBottom();
+        const input = $('#chat-input');
+        if (input && !modalOpen) input.focus();
+        say(`Modo ${task.name}. ${task.understood.charAt(0).toUpperCase() + task.understood.slice(1)}.`);
+    }
+
+    /* Dentro de una tarea llega algo de otra: si no hay un ejercicio a medias, la vista se adapta sola */
+    function handoff(from, task, text, busy) {
+        const list = S.get().messages[from];
+        S.get().routeSeed = text;
+        if (busy) {
+            list.push({ role: 'ai', label: 'TUTOR IA', replies: true, text: `Eso es de ${task.name}. Para no perder lo que estás haciendo, sigo aquí; cuando quieras, vamos allá con tu pregunta.`, chips: [chipOf(`Ir a ${task.name}`, 'route-go', task.id)] });
+            return;
+        }
+        list.push({ role: 'ai', label: 'TUTOR IA', replies: true, text: `Eso es de ${task.name}: me cambio a ese modo con tu pregunta.`, chips: [] });
+        adaptTo(task.id, text);
+    }
+
+    window.Start = { html: startHtml, send: startSend, adaptTo, handoff };
 
     function renderAside() {
         const tabs = $('#aside-tabs');
@@ -258,7 +300,7 @@
         renderComposerState();
         renderHistory();
         renderSidebar();
-        renderHome();
+        const home = $('#home'); if (home) home.hidden = true;
         renderAside();
         Chat.render();
     }
@@ -300,6 +342,7 @@
             ${body}
         `;
         overlay.hidden = false;
+        if (!modalOpen) lastFocus = document.activeElement;
         modalOpen = true;
         const closeBtn = $('[data-action="modal-close"]', modal);
         if (closeBtn) closeBtn.focus();
@@ -309,12 +352,23 @@
         const overlay = $('#modal-overlay');
         if (overlay) overlay.hidden = true;
         modalOpen = false;
+        // el foco vuelve al botón que abrió la ventana
+        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+        else { const b = document.querySelector('[data-action="open-settings"]'); if (b) b.focus(); }
+        lastFocus = null;
     }
 
     /* ---------------- Acciones ---------------- */
     function setCorrection(id, status) {
         const st = S.get();
         const statuses = Object.assign({}, st.statuses, { [id]: status });
+        /* Una corrección aceptada pasa a ser un error propio para practicar (tarea 2) */
+        const c = D.corrections.find((x) => x.id === id);
+        if (c && c.practice) {
+            const sentence = (D.writingText.split(/(?<=[.!?])\s+|\n+/).find((x) => x.includes(c.before)) || c.before).trim();
+            if (status === 'accepted') window.Errors.add({ ruleId: c.practice, key: `mail-${id}`, sentence, fragment: c.before, fix: sentence.replace(c.before, c.after), source: 'Correo: prórroga' });
+            else window.Errors.remove(c.practice, `mail-${id}`);
+        }
         const patch = { statuses, showDecomp: true, decompIgnored: false };
         if (status !== 'pending') {
             const inspected = st.inspected.includes(id) ? st.inspected : st.inspected.concat(id);
@@ -344,36 +398,22 @@
 
     function openExport() {
         const st = S.get();
+        const label = { accepted: 'aplicada', rejected: 'mantuviste tu versión', pending: 'sin decidir' };
         const payload = {
-            sesion: D.modes[st.mode].label,
-            consulta: 'Revisa mi correo para pedir una prórroga. Por ahora solo dame pistas.',
-            workflow: st.workflow,
-            rama: st.branch,
-            ramas: st.branches,
-            supuestos: st.criteria,
-            operaciones: D.corrections.map((c) => ({
-                tipo: c.kind,
-                antes: c.before,
-                despues: c.after,
-                estado: st.statuses[c.id],
-                controlWoZ: c.control,
-                riesgoWoZ: c.risk
-            })),
-            cobertura: `${Math.round((Object.values(st.statuses).filter((s) => s !== 'pending').length / 4) * 100)}%`,
-            insights: ['4 puntos detectados', '1 gramatical · 1 vocabulario · 1 tono · 1 claridad'],
-            log: ['cargar texto', 'detectar', 'clasificar', 'explicar', 'esperar decisión'],
-            riesgosWoZ: ['variabilidad del agente', 'validez ecológica', 'decepción']
+            texto: 'Correo de ejemplo: solicitud de prórroga',
+            cambios: D.corrections.map((c) => ({ tipo: c.label, antes: c.before, despues: c.after, decision: label[st.statuses[c.id]] || st.statuses[c.id] })),
+            revisadas: `${Object.values(st.statuses).filter((s) => s !== 'pending').length} de ${D.corrections.length}`
         };
-        openModal('Exportar resumen', `
+        openModal('Resumen de tus cambios', `
             <div class="modal-body">
-                <p class="modal-text">Resumen mock listo para entregar a la profesora. Incluye decisiones, supuestos, ramas y riesgos WoZ.</p>
+                <p class="modal-text">Resumen de tus decisiones sobre el correo de ejemplo: qué sugerencias aplicaste y cuáles mantuviste.</p>
                 <pre class="json-box" id="export-json">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
                 <div class="modal-actions">
-                    <button class="btn btn-primary" data-action="copy-export">${I.copy(14)} Copiar JSON</button>
+                    <button class="btn btn-primary" data-action="copy-export">${I.copy(14)} Copiar resumen</button>
                     <button class="btn" data-action="modal-close">Cerrar</button>
                 </div>
             </div>
-        `, 'WaitGPT · exportar resumen');
+        `, 'Copiar resumen de tus cambios');
     }
 
     function openProgress() {
@@ -511,9 +551,8 @@
         openModal('Configuración', `
             <div class="modal-body">
                 <div class="settings-row"><div><strong>Reducir movimiento</strong><p class="muted-text">Desactiva las animaciones y transiciones.</p></div><button class="switch ${S.get().reduceMotion ? 'is-on' : ''}" role="switch" aria-checked="${S.get().reduceMotion}" aria-label="Reducir movimiento" data-action="toggle-setting" data-setting="reduceMotion"><span></span></button></div>
-                <div class="settings-row"><div><strong>Modo evaluación</strong><p class="muted-text">Muestra las etiquetas de los papers en cada elemento.</p></div><button class="switch ${S.get().showTags ? 'is-on' : ''}" role="switch" aria-checked="${S.get().showTags}" aria-label="Modo evaluación: mostrar etiquetas de papers" data-action="toggle-setting" data-setting="showTags"><span></span></button></div>
                 <div class="settings-row"><div><strong>Datos guardados</strong><p class="muted-text">Tus palabras, chats y correcciones se guardan en este navegador. Puedes borrarlos cuando quieras.</p></div><button class="btn" data-action="clear-data">Borrar mis datos</button></div>
-                <div class="settings-row"><div><strong>Tema</strong><p class="muted-text">Claro · Figtree · paleta teal.</p></div><span class="paper-tag">Main.dc.html</span></div>
+                <div class="settings-row"><div><strong>Tema</strong><p class="muted-text">Claro, con letra Figtree. Por ahora no hay modo oscuro.</p></div></div>
                 <div class="modal-note">${I.info(14)} El tema es fijo en esta demo; los demás ajustes sí funcionan.</div>
                 <div class="modal-actions"><button class="btn btn-primary" data-action="modal-close">Cerrar</button></div>
             </div>
@@ -537,26 +576,6 @@
         `, 'Kazemitabaar · UIST\'24');
     }
 
-    function openLessonHint(word) {
-        const w = D.article.words.find((x) => x.word === word);
-        if (!w) return;
-        openModal(w.word, `
-            <div class="modal-body">
-                <p class="modal-text"><b>Significado en el artículo:</b> ${w.meaning}</p>
-                <div class="rule-example good"><span>En contexto</span>${w.example}</div>
-                <p class="modal-text"><b>Cómo se usa:</b> ${w.use}</p>
-                <div class="word-examples-modal">
-                    <strong>Otros ejemplos para comparar</strong>
-                    ${(w.examples || []).map((example) => `<div class="word-example-line">“${example}”</div>`).join('')}
-                </div>
-                <div class="modal-actions">
-                    <button class="btn btn-primary" data-action="save-word" data-word="${w.word}">${I.plus(14)} Guardar palabra</button>
-                    <button class="btn" data-action="modal-close">Cerrar</button>
-                </div>
-            </div>
-        `, 'Kazemitabaar · side query');
-    }
-
     function playAnalysis() {
         const nodes = $$('.graph-node');
         if (!nodes.length) { toast('El mapa de revisión no está visible en este modo.'); return; }
@@ -572,42 +591,6 @@
             }, i * 420);
         });
         toast('Reproduciendo el análisis paso a paso (scrolltelling).');
-    }
-
-    function applyScenario(id) {
-        const st = S.get();
-        const scenario = D.scenarios.find((s) => s.id === id);
-        if (!scenario) return;
-        const messages = st.messages.conversation.slice(0, 1).map((m) => Object.assign({}, m, { text: scenario.prompts[0] }));
-        S.set({ scenario: id, messages: Object.assign({}, st.messages, { conversation: messages }), promptIndex: 0 });
-        say(`Escenario: ${scenario.name}.`);
-    }
-
-    function nextPrompt() {
-        const st = S.get();
-        const scenario = D.scenarios.find((s) => s.id === st.scenario);
-        const last = scenario.prompts.length - 1;
-        if ((st.promptIndex || 0) >= last) { toast('Esa era la última pregunta. Puedes elegir otro escenario.'); return; }
-        const idx = (st.promptIndex || 0) + 1;
-        st.promptIndex = idx;
-        st.messages.conversation.push({
-            role: 'ai',
-            label: 'ENTREVISTADORA IA · CONVERSACIÓN',
-            text: scenario.prompts[idx],
-            chips: [{ icon: 'lightbulb', text: 'Pista: responde con una razón', kind: 'info' }]
-        });
-        S.set({});
-        Chat.scrollToBottom();
-    }
-
-    function saveWord(word) {
-        const st = S.get();
-        if (!st.savedWords.includes(word)) {
-            S.set({ savedWords: st.savedWords.concat(word) });
-            toast(`“${word}” guardada para repaso.`);
-        } else {
-            toast(`“${word}” ya estaba guardada.`);
-        }
     }
 
     function saveCriteria() {
@@ -670,13 +653,12 @@
 
     /* Chat nuevo en la actividad actual: se crea la sesión y se parte desde cero */
     const NEW_CHAT_TITLES = {
-        writing: 'Correo nuevo',
-        conversation: 'Práctica nueva',
-        lessons: 'Vocabulario nuevo',
-        questions: 'Duda nueva'
+        writing: 'Texto nuevo',
+        errors: 'Revisión nueva',
+        lessons: 'Lectura nueva'
     };
 
-    function newChat() {
+    function newChat(opts) {
         const st = S.get();
         const mode = st.mode;
         const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -708,11 +690,13 @@
                 decompIgnored: false
             });
         }
-        if (mode === 'conversation') Object.assign(patch, { scenario: 'interview', promptIndex: 0 });
-        if (mode === 'lessons') Object.assign(patch, { selectedWord: null });
+        if (mode === 'writing') Object.assign(patch, { wr: null, wp: null, wDemoAt: -1, wrDraft: '' });
+        if (mode === 'errors') Object.assign(patch, { errPractice: null, errRule: '', rv: null });
+        if (mode === 'lessons') Object.assign(patch, { vocab: null });
         S.set(patch);
         const input = $('#chat-input');
         if (input) { input.value = ''; input.focus(); }
+        if (opts && opts.quiet) return;
         Chat.scrollToTop();
         say(`${NEW_CHAT_TITLES[mode]} creado.`);
     }
@@ -788,49 +772,43 @@
                 const selected = st.sessions.find((s) => s.id === el.dataset.session);
                 S.set({ sessions, historyOpen: false, historyMode: selected ? selected.mode : st.historyMode });
                 if (selected && selected.mode) switchMode(selected.mode);
-                if (selected && selected.scenario) applyScenario(selected.scenario);
                 say(`Chat cargado: ${selected ? selected.title : ''}.`);
                 break;
             }
-            case 'select-scenario': applyScenario(el.dataset.scenario); break;
-            case 'next-prompt': nextPrompt(); break;
-            case 'select-word': S.set({ selectedWord: el.dataset.word }); break;
-            case 'save-word': saveWord(el.dataset.word); break;
-            case 'hint-word': openLessonHint(st.selectedWord || 'productive'); break;
-            case 'open-word-examples': openLessonHint(el.dataset.word || st.selectedWord || 'productive'); break;
-            case 'use-reading-prompt': {
-                const input = $('#chat-input');
-                if (input) {
-                    input.value = 'Te paso esta lectura. ¿Qué significa "dedicated" aquí? Dame dos ejemplos en inglés y dime cuándo se usa.';
-                    input.focus();
-                }
+            case 'vocab-mark': {
+                // marcar una palabra del texto: no baja el chat y el foco se queda en la palabra
+                const scroll = $('#chat-scroll');
+                const top = scroll ? scroll.scrollTop : 0;
+                window.Vocab.action('vocab-mark', el.dataset.id, el);
+                if (scroll) scroll.scrollTop = top;
+                const again = document.getElementById(`vt-${el.dataset.id}`);
+                if (again) { again.focus(); say(`${again.textContent} ${again.getAttribute('aria-pressed') === 'true' ? 'marcada' : 'desmarcada'}`); }
                 break;
             }
             case 'new-chat': newChat(); break;
+            case 'fill-input': S.set({ suggestionsOpen: false }); Chat.fill(el.dataset.text || el.dataset.id || ''); break;
+            case 'route-go': adaptTo(el.dataset.id); break;
             case 'clear-data': {
                 S.clearSaved();
                 closeModal();
                 toast('Datos borrados. Empiezas desde cero.');
                 break;
             }
-            case 'go-home': S.set({ view: 'home', historyOpen: false, sheetOpen: false, suggestionsOpen: false }); window.scrollTo(0, 0); break;
+            case 'go-home': S.set({ view: 'home', homeMsgs: [], homeTyping: false, routeSeed: '', historyOpen: false, sheetOpen: false, suggestionsOpen: false }); { const i = $('#chat-input'); if (i) { i.value = ''; i.focus(); } } break;
             case 'continue-session': {
                 // "Continuar" abre exactamente el chat que muestra la tarjeta
                 const active = st.sessions.find((x) => x.active) || st.sessions[0];
                 if (active.mode !== st.mode) switchMode(active.mode);
-                if (active.scenario && active.scenario !== st.scenario) applyScenario(active.scenario);
                 S.set({ view: 'work', historyMode: active.mode });
                 break;
             }
             case 'start-mode': {
                 // el chat más reciente de esa actividad pasa a ser el actual
                 const mode = el.dataset.mode;
-                const scenarioId = el.dataset.scenario;
-                const recent = st.sessions.find((x) => x.mode === mode && (!scenarioId || x.scenario === scenarioId)) || st.sessions.find((x) => x.mode === mode);
+                const recent = st.sessions.find((x) => x.mode === mode);
                 const sessions = recent ? st.sessions.map((x) => Object.assign({}, x, { active: x === recent })) : st.sessions;
                 switchMode(mode);
                 S.set({ view: 'work', historyMode: mode, sessions });
-                if (scenarioId) applyScenario(scenarioId);
                 break;
             }
             case 'toggle-sheet': S.set({ sheetOpen: !st.sheetOpen }); break;
@@ -861,16 +839,6 @@
                 if (input) input.focus();
                 break;
             }
-            case 'quick-question': {
-                if (st.mode !== 'questions') {
-                    switchMode('questions');
-                    window.setTimeout(() => Chat.send(el.dataset.text), 60);
-                } else {
-                    Chat.send(el.dataset.text);
-                }
-                break;
-            }
-
             /* Correcciones */
             case 'correction-accept': setCorrection(el.dataset.id, 'accepted'); break;
             case 'correction-reject': setCorrection(el.dataset.id, 'rejected'); break;
@@ -983,11 +951,15 @@
 
             default: {
                 if (action.indexOf('open-rule-') === 0) openRule(action.replace('open-rule-', ''));
-                else if (action.indexOf('save-word-') === 0) saveWord(action.replace('save-word-', ''));
-                else if (action === 'create-exercise') {
-                    st.messages[st.mode].push({ role: 'ai', label: 'TUTOR IA · EJERCICIO', text: 'Completa: “I ______ (agree) with the deadline.” Escribe tu respuesta y te doy feedback.', chips: [] });
-                    S.set({});
+                else if (action.indexOf('errors-') === 0) window.Errors.action(action, el.dataset.id, el);
+                else if (action.indexOf('vocab-') === 0) { window.Vocab.action(action, el.dataset.id, el); Chat.scrollToBottom(); }
+                else if (action.indexOf('writing-') === 0 || action.indexOf('review-') === 0) {
+                    const keep = /^(writing|review)-(accept|keep|undo)$/.test(action);
+                    const scroll = $('#chat-scroll'); const top = scroll ? scroll.scrollTop : 0;
+                    (action.indexOf('review-') === 0 ? window.Errors : window.Writing).action(action, el.dataset.id, el);
+                    if (keep && scroll) { scroll.scrollTop = top; say(/-accept$/.test(action) ? 'Sugerencia aplicada.' : /-keep$/.test(action) ? 'Mantienes tu versión.' : 'Sugerencia pendiente otra vez.'); } else Chat.scrollToBottom();
                 }
+                else if (action === 'set-mode-writing') { switchMode('writing'); S.set({ historyMode: 'writing' }); }
                 break;
             }
         }
@@ -1055,6 +1027,25 @@
         }
 
         document.addEventListener('keydown', (e) => {
+            /* Texto de vocabulario: flechas, Inicio y Fin para moverse entre palabras; Enter marca */
+            const tok = e.target.closest && e.target.closest('.voc-tok');
+            if (tok && /^Arrow(Left|Right|Up|Down)$|^Home$|^End$/.test(e.key)) {
+                const all = [...tok.closest('[data-roving]').querySelectorAll('.voc-tok')];
+                let i = all.indexOf(tok);
+                i = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : i + (/Left|Up/.test(e.key) ? -1 : 1);
+                const n = all[Math.max(0, Math.min(all.length - 1, i))];
+                tok.tabIndex = -1; n.tabIndex = 0; n.focus(); e.preventDefault();
+                return;
+            }
+            /* Tab no sale de la ventana abierta */
+            if (e.key === 'Tab' && modalOpen) {
+                const f = $$('#modal button, #modal [href], #modal input, #modal textarea, #modal select').filter((x) => !x.disabled && x.offsetParent !== null);
+                if (f.length) {
+                    const i = f.indexOf(document.activeElement);
+                    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+                    else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+                }
+            }
             if (e.key === 'Escape') {
                 if (modalOpen) closeModal();
                 else if (S.get().historyOpen) S.set({ historyOpen: false });
@@ -1078,6 +1069,7 @@
         S.subscribe(renderAll);
         bindEvents();
         renderAll();
+        if (S.get().view === 'home') { const i = $('#chat-input'); if (i) i.focus(); }
         window.addEventListener('resize', renderHeader);
     });
 })();

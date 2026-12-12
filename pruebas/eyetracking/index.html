@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento ocular · Lingua IA</title>
+    <!--
+        Estudio de seguimiento ocular de Lingua IA con WebGazer.js
+        (Papoutsaki et al., IJCAI 2016): estima la mirada con la cámara web.
+
+        Uso (necesita un servidor local; la cámara no funciona con file://):
+            cd IHC_Parcial3
+            python3 -m http.server 8000
+        y abrir http://localhost:8000/pruebas/eyetracking/
+
+        El video no sale del navegador: solo se guardan coordenadas.
+        Los datos exportados se analizan juntos con:
+            node pruebas/eyetracking/analizar.mjs carpeta-con-los-json
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estudio.css">
+</head>
+<body data-paso="inicio">
+
+    <!-- La app se carga aquí durante la tarea (mismo origen: se leen sus áreas) -->
+    <div id="marco" class="marco"></div>
+    <canvas id="lienzo" class="lienzo" aria-hidden="true"></canvas>
+
+    <!-- ============ 1. PREPARAR ============ -->
+    <section class="paso paso-centro" id="paso-inicio" aria-labelledby="t-inicio">
+        <div class="tarjeta">
+            <p class="rotulo">Prueba con usuarios · capítulo 5</p>
+            <h1 id="t-inicio">Seguimiento ocular de Lingua IA</h1>
+            <p class="lead">Mide hacia dónde mira la persona mientras usa la interfaz: cuánto tarda en ver la respuesta del tutor, si la respuesta aparece cerca de su mirada y cuánto tiempo pasa en el chat, el campo o el panel.</p>
+
+            <form id="form-inicio" class="form" novalidate>
+                <div class="campo">
+                    <label for="participante">Código de la persona participante</label>
+                    <input id="participante" name="participante" autocomplete="off" value="P01" required maxlength="20" aria-describedby="ayuda-part">
+                    <p class="ayuda" id="ayuda-part">Un código, no el nombre. Va en el nombre del archivo de datos.</p>
+                </div>
+
+                <fieldset class="campo">
+                    <legend>Con qué medir</legend>
+                    <label class="opcion">
+                        <input type="radio" name="fuente" value="webgazer" checked>
+                        <span><strong>Cámara web</strong> (WebGazer.js): estima la mirada. Hay que calibrar.</span>
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="fuente" value="raton">
+                        <span><strong>Ratón</strong>: para probar la herramienta sin cámara. <em>No mide la mirada.</em></span>
+                    </label>
+                </fieldset>
+
+                <details class="avanzado">
+                    <summary>Pantalla y parámetros del análisis</summary>
+                    <div class="fila">
+                        <div class="campo">
+                            <label for="ancho-cm">Ancho visible de la pantalla (cm)</label>
+                            <input id="ancho-cm" type="number" min="10" max="200" step="0.1" placeholder="p. ej. 30,4" aria-describedby="ayuda-grados">
+                        </div>
+                        <div class="campo">
+                            <label for="dist-cm">Distancia de los ojos a la pantalla (cm)</label>
+                            <input id="dist-cm" type="number" min="20" max="150" step="1" value="60" aria-describedby="ayuda-grados">
+                        </div>
+                    </div>
+                    <p class="ayuda" id="ayuda-grados">Con estos dos datos las distancias también salen en grados de ángulo visual (la fóvea cubre unos 2°). Sin el ancho, solo en píxeles.</p>
+                    <div class="fila">
+                        <div class="campo">
+                            <label for="dispersion">Dispersión máxima de una fijación (px)</label>
+                            <input id="dispersion" type="number" min="30" max="400" step="5" value="120">
+                        </div>
+                        <div class="campo">
+                            <label for="duracion">Duración mínima de una fijación (ms)</label>
+                            <input id="duracion" type="number" min="60" max="600" step="10" value="150">
+                        </div>
+                    </div>
+                    <label class="opcion"><input type="checkbox" id="aprender-clics" checked> <span>Seguir afinando la calibración con cada clic durante la tarea (la gente mira donde hace clic)</span></label>
+                    <label class="opcion"><input type="checkbox" id="desde-cero" checked> <span>Empezar la app desde cero (borra lo guardado en esta prueba)</span></label>
+                    <label class="opcion"><input type="checkbox" id="pantalla-completa" checked> <span>Usar pantalla completa (el tamaño no debe cambiar después de calibrar)</span></label>
+                </details>
+
+                <div class="requisitos" id="requisitos">
+                    <p><strong>Antes de empezar:</strong> luz de frente (no detrás), la cara completa en la cámara, la cabeza quieta durante la tarea y, si es posible, sin lentes con reflejos.</p>
+                    <p>El video <strong>no sale de este navegador</strong>: solo se guardan coordenadas de la mirada y los clics, nunca lo que la persona escribe.</p>
+                </div>
+                <p class="alerta" id="alerta-inicio" role="alert" hidden></p>
+
+                <div class="acciones">
+                    <button type="submit" class="btn primario" id="btn-empezar">Encender la cámara</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ============ 2. POSICIÓN DE LA CARA ============ -->
+    <section class="paso paso-centro" id="paso-posicion" aria-labelledby="t-posicion" hidden>
+        <div class="tarjeta tarjeta-video">
+            <h2 id="t-posicion">Centra tu cara en el recuadro</h2>
+            <div class="hueco-video" id="hueco-video" aria-hidden="true"></div>
+            <p class="estado" id="estado-cara" role="status">Cargando el modelo de la cara…</p>
+            <p class="ayuda">Siéntate como vas a estar durante la tarea. Cuando el recuadro se vea verde, sigue.</p>
+            <div class="acciones">
+                <button type="button" class="btn" data-accion="volver-inicio">Volver</button>
+                <button type="button" class="btn primario" id="btn-calibrar" data-accion="calibrar" disabled>Calibrar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 3. CALIBRACIÓN ============ -->
+    <section class="paso" id="paso-calibracion" aria-labelledby="t-calibracion" hidden>
+        <div class="instruccion" id="instr-calibracion">
+            <h2 id="t-calibracion">Calibración</h2>
+            <p>Mira cada punto y haz clic en él <strong>5 veces</strong> sin dejar de mirarlo. El punto se llena con cada clic. El del centro aparece al final.</p>
+            <button type="button" class="btn primario" data-accion="empezar-calibracion">Empezar</button>
+        </div>
+        <div class="puntos" id="puntos"></div>
+    </section>
+
+    <!-- ============ 4. VALIDACIÓN ============ -->
+    <section class="paso" id="paso-validacion" aria-labelledby="t-validacion" hidden>
+        <div class="instruccion" id="instr-validacion">
+            <h2 id="t-validacion">Comprobación de la exactitud</h2>
+            <p>Ahora <strong>no hagas clic</strong>: solo sigue con la mirada el punto que aparece. Son 9 puntos, unos 15 segundos.</p>
+            <button type="button" class="btn primario" data-accion="empezar-validacion">Empezar</button>
+        </div>
+        <div class="objetivo" id="objetivo" hidden></div>
+    </section>
+
+    <section class="paso paso-centro" id="paso-exactitud" aria-labelledby="t-exactitud" hidden>
+        <div class="tarjeta">
+            <h2 id="t-exactitud">Exactitud de la calibración</h2>
+            <div class="veredicto" id="veredicto"></div>
+            <div class="mapa-val" id="mapa-val"></div>
+            <p class="ayuda">Círculo: el punto que se mostró. Cruz: dónde estimó la mirada. Una zona de la interfaz se distingue bien solo si es más grande que este error.</p>
+            <div class="acciones">
+                <button type="button" class="btn" data-accion="calibrar">Repetir la calibración</button>
+                <button type="button" class="btn primario" data-accion="ir-consigna">Seguir a la tarea</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 5. CONSIGNA ============ -->
+    <section class="paso paso-centro" id="paso-consigna" aria-labelledby="t-consigna" hidden>
+        <div class="tarjeta">
+            <p class="rotulo" id="rotulo-consigna">Tarea</p>
+            <h2 id="t-consigna">Elige la tarea y léela a la persona</h2>
+            <div class="campo">
+                <label for="tarea">Tarea</label>
+                <select id="tarea"></select>
+            </div>
+            <blockquote class="consigna" id="texto-consigna"></blockquote>
+            <p class="ayuda">Al terminar, la persona pulsa <strong>Terminé</strong>, abajo a la izquierda. Durante la tarea no se muestra ningún punto de la mirada, para no distraer.</p>
+            <div class="acciones">
+                <button type="button" class="btn primario" data-accion="grabar">Empezar la tarea</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 6. GRABANDO ============ -->
+    <button type="button" class="btn-termine" id="btn-termine" data-accion="terminar" hidden><span class="punto-rec" aria-hidden="true"></span>Terminé</button>
+    <p class="aviso-cara" id="aviso-cara" role="status" hidden>No veo tu cara: vuelve a ponerte frente a la cámara.</p>
+
+    <!-- ============ 7. RESULTADOS ============ -->
+    <aside class="resultados" id="paso-resultados" aria-labelledby="t-resultados" hidden>
+        <div class="res-cabecera">
+            <div>
+                <p class="rotulo" id="res-rotulo"></p>
+                <h2 id="t-resultados">Resultados</h2>
+            </div>
+            <button type="button" class="btn chico" data-accion="plegar" aria-expanded="true" id="btn-plegar">Ocultar</button>
+        </div>
+        <div class="res-cuerpo" id="res-cuerpo"></div>
+    </aside>
+
+    <div class="sr-only" id="vivo" aria-live="polite"></div>
+
+    <script src="analisis.js"></script>
+    <script src="estudio.js"></script>
+</body>
+</html>
