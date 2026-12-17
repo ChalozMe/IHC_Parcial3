@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#F5F6F8"/>
+  <rect x="0" y="0" width="800" height="64" fill="#FFFFFF" stroke="#E2E6EE"/>
+  <g id="chat"><rect x="20" y="80" width="560" height="400" fill="#FFFFFF" stroke="#E2E6EE"/><text x="280" y="490" font-family="Figtree, sans-serif" font-size="11" fill="#5B6475" text-anchor="middle">Chat</text></g>
+  <g id="composer"><rect x="600" y="420" width="180" height="150" fill="#FFFFFF" stroke="#E2E6EE"/><text x="690" y="480" font-family="Figtree, sans-serif" font-size="11" fill="#5B6475" text-anchor="middle">Campo mensaje</text></g>
+  <g id="panel"><rect x="780" y="80" width="20" height="400" fill="#FFFFFF" stroke="#E2E6EE"/><text x="800" y="490" font-family="Figtree, sans-serif" font-size="10" fill="#5B6475" text-anchor="start">Panel</text></g>
+  <g id="meta"><rect x="20" y="500" width="760" height="40" fill="#EBF5FB" stroke="#1F5FBF"/><text x="400" y="525" font-family="Figtree, sans-serif" font-size="11" fill="#1F5FBF" text-anchor="middle">Tu meta</text></g>
+  <g id="route" fill="none" stroke="#8A3A73" stroke-width="2" stroke-opacity="0.8">
+    <circle cx "795", cy "100") r="5" fill="#8A3A73"/><text x="790" y="95" font-family="Figtree, sans-serif" font-size="8" fill="#FFFFFF" text-anchor="end">1</text><path d="M795,100 C775,130 C755,170 C735,220 C710,280 C690,340 C670,400 C650,460 C630,520 C610,580 C590,620 C570,660 C550,700 L500,700 L520,700 C560,690 600,680 640,660 C680,640 720,620 760,600 C790,590 800,570 800,35 L800,550 L790,550 C750,560 700,570 650,560 C600,550 550,540 500,530 C450,520 400,510 350,500 C300,490 250,480 200,470 L200,540 L210,540 C230,550 260,560 290,570 C320,580 350,590 380,600 C410,620 440,640 470,660 C500,680 530,700 570,700 L600,700 L610,700 C640,710 670,720 700,730 C730,740 760,750 790,755"/>
+  </g>
+  <g id="numbers" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9" fill="#1F2A3D">
+    <text x="795" y="100">1</text><text x="775" y="130">2</text><text x="755" y="170">3</text><text x="735" y="220">4</text><text x="710" y="280">5</text><text x="690" y="340">6</text><text x="670" y="400">7</text><text x="650" y="460">8</text><text x="630" y="520">9</text><text x="610" y="580">10</text><text x="590" y="620">11</text><text x="570" y="660">12</text><text x="550" y="700">13</text><text x="520" y="700">14</text><text x="490" y="700">15</text><text x="460" y="700">16</text><text x="430" y="700">17</text><text x="400" y="700">18</text><text x="370" y="690">19</text><text x="340" y="680">20</text><text x="310" y="670">21</text><text x="290" y="660">22</text><text x="270" y="650">23</text><text x="250" y="640">24</text><text x="230" y="630">25</text>
+  </g>
+  <g id="legend" transform="translate(20,560)"><path d="M10 3 L15 3 M10 7 L15 7" stroke="#8A3A73" stroke-width="2"/><text x="20" y="5" font-family="Figtree, sans-serif" font-size="10" fill="#3B4457">Secuencia 1→25 (de 30 totales)</text><circle cx "5", cy "8") r="3" fill="#8A3A73"/<text x "10", y "7") r="3" font-family="Figtree, sans-serif" font-size="10" fill="#3B4457">Puntos numerados en orden</text></g>
+</svg>
