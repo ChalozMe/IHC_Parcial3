@@ -27,6 +27,9 @@
         sideAnswer: null,
         typing: false,
         activeStage: 2,
+        editingMessage: null,
+        stageByMode: {},
+        draftByMode: {},
         messages: clone(D.initialMessages),
         vocab: null,                   // conversación de vocabulario en curso (tarea 3)
         vocabWords: [],                // tus palabras: significado, oración original y la tuya

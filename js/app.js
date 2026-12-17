@@ -56,6 +56,7 @@
         const mode = D.modes[st.mode];
         const stages = mode.stages.map((label, index) => {
             const state = index < st.activeStage ? 'is-done' : index === st.activeStage ? 'is-active' : '';
+            const available = index <= st.activeStage;
             return `
                 <span class="stage ${state}" ${index === st.activeStage ? 'aria-current="step"' : ''}>
                     <span class="stage-dot" aria-hidden="true">${index < st.activeStage ? I.check(13) : index + 1}</span>
@@ -703,10 +704,17 @@
 
     function switchMode(mode) {
         if (!D.modes[mode]) return;
+        const old = S.get();
+        if (old.mode === mode && old.view === 'work') return;
+        if (old.typing) Chat.stop();
         const m = D.modes[mode];
+        const input = $('#chat-input');
+        const stageByMode = Object.assign({}, old.stageByMode, old.view === 'work' ? { [old.mode]: old.activeStage } : {});
+        const draftByMode = Object.assign({}, old.draftByMode, old.view === 'work' ? { [old.mode]: input ? input.value : '' } : {});
         S.set({
             mode,
-            activeStage: m.activeStage,
+            activeStage: Number.isInteger(stageByMode[mode]) ? stageByMode[mode] : m.activeStage,
+            stageByMode, draftByMode, editingMessage: null,
             tab: m.tabs[0].id,
             suggestionsOpen: false,
             detailsLevel: 0,
@@ -714,9 +722,76 @@
             sideAnswer: null,
             typing: false
         });
-        const input = $('#chat-input');
-        if (input) input.value = '';
+        if (input) { input.value = draftByMode[mode] || ''; input.dispatchEvent(new Event('input')); }
         Chat.scrollToTop();
+    }
+
+    function moveTo(mode, request) {
+        if (!D.modes[mode] || mode === S.get().mode) return;
+        const old = S.get(), original = old.mode;
+        const savedDraft = old.draftByMode[mode] || '';
+        const currentText = original === 'writing' ? (old.wr && old.wr.text) || old.wrDraft : original === 'errors' ? old.rv && old.rv.text : old.vocab && old.vocab.text;
+        const afterColon = String(request || '').match(/:\s*([\s\S]+)/);
+        const prefill = afterColon ? afterColon[1].trim() : currentText || '';
+        switchMode(mode);
+        const st = S.get();
+        st.messages[mode].push({ role: 'ai', label: 'TUTOR IA', replies: true,
+            text: `Pasamos a ${D.modes[mode].label}. Tu trabajo de ${D.modes[original].label} sigue guardado. ${savedDraft ? 'También conservé lo que estabas escribiendo aquí.' : prefill ? 'Dejé el texto anterior en el campo para que lo envíes cuando quieras.' : 'Escribe o pega aquí lo que quieres trabajar.'}` });
+        S.set({ view: 'work', historyMode: mode });
+        if (request && !window.Intent.explicit(request)) window.Tasks.get(mode).module.handle(request);
+        if (prefill && !savedDraft) Chat.fill(prefill);
+        else { const input = $('#chat-input'); if (input) input.focus(); }
+        Chat.scrollToBottom();
+        say(`Modo ${D.modes[mode].label}.`);
+    }
+
+    function applyMessageEdit(index, value) {
+        const st = S.get(), list = st.messages[st.mode], message = list[index];
+        if (!message || !message.editable || st.editingMessage?.mode !== st.mode || st.editingMessage.index !== index) return;
+        const stage = message.stage, previousStage = st.activeStage;
+        message.text = value;
+        message.edited = true;
+        S.set({ editingMessage: null });
+
+        if (st.mode === 'writing' && stage === 0) {
+            const oldType = st.wp && st.wp.type;
+            const insertion = list.length;
+            window.Writing.handle(value);
+            if (list[insertion]?.role === 'user') list.splice(insertion, 1);
+            if (st.wr && st.wp && st.wp.type !== oldType) window.Writing.reviewer.review(st.wr.text, st.wp.type, { original: st.wr.original });
+            else S.get().activeStage = previousStage;
+        } else if (st.mode === 'writing' && stage === 1) {
+            st.wp.ideas = list.filter((m) => m.role === 'user' && m.stage === 1 && m.editable)
+                .flatMap((m) => m.text.split(/\n|;|•/).map((x) => x.trim()).filter(Boolean)).slice(0, 12);
+            list.push({ role: 'ai', stage: 1, label: 'TUTOR IA · PRODUCIR', text: `Actualicé tus ideas. Ahora tienes ${st.wp.ideas.length}.` });
+        } else if (st.mode === 'writing' && stage >= 3) {
+            window.Writing.reviewer.review(value, (st.wp && st.wp.type) || 'other', { original: value });
+        } else if (st.mode === 'errors' && stage === 0) {
+            const text = /^\s*(?:revisa|revisar|corrige|corregir)[^:]{0,40}:\s*([\s\S]+)$/i.exec(value)?.[1] || value;
+            window.Errors.reviewer.review(text, (st.rv && st.rv.genre) || null, { original: text });
+        } else if (st.mode === 'lessons' && stage === 0) {
+            list.forEach((item) => {
+                if (item.dyn === 'reading') {
+                    item.html = window.Vocab.readingHtml(false);
+                    delete item.dyn;
+                }
+            });
+            window.Vocab.action('vocab-new');
+            const insertion = list.length;
+            window.Vocab.handle(value);
+            if (list[insertion]?.role === 'user') list.splice(insertion, 1);
+        } else if (st.mode === 'lessons' && stage === 1) {
+            const ideas = list.filter((m) => m.role === 'user' && m.stage === 1 && m.editable);
+            const ideaIndex = ideas.indexOf(message);
+            if (st.vocab?.ideas[ideaIndex]) st.vocab.ideas[ideaIndex].mine = value;
+            list.push({ role: 'ai', stage: 1, label: 'TUTOR IA · COMPRENDER', text: 'Actualicé tu idea principal. La respuesta anterior se basaba en el texto previo.' });
+        } else if (st.mode === 'lessons' && stage === 4) {
+            if (st.vocab) st.vocab.summary = value;
+            list.push({ role: 'ai', stage: 4, label: 'TUTOR IA · COMPRENDER', text: 'Guardé tu resumen actualizado.' });
+        }
+        S.touch();
+        scrollToStage(stage);
+        say('Mensaje editado y trabajo actualizado.');
     }
 
     /* ---------------- Delegación de eventos ---------------- */
@@ -748,6 +823,24 @@
             case 'set-mode': {
                 switchMode(el.dataset.mode);
                 S.set({ historyMode: el.dataset.mode });
+                break;
+            }
+            case 'move-to': moveTo(el.dataset.id, S.get().routeSeed); break;
+            case 'preview-stage': scrollToStage(Number(el.dataset.stage)); break;
+            case 'edit-message': {
+                const index = Number(el.dataset.idx);
+                const message = st.messages[st.mode][index];
+                if (!message || !message.editable) break;
+                S.set({ editingMessage: { mode: st.mode, index } });
+                const field = $('#message-edit-text');
+                if (field) field.focus();
+                break;
+            }
+            case 'cancel-message': S.set({ editingMessage: null }); break;
+            case 'save-message': {
+                const field = $('#message-edit-text');
+                if (!field || !field.value.trim()) { if (field) field.focus(); say('Escribe el mensaje antes de guardarlo.'); break; }
+                applyMessageEdit(Number(el.dataset.idx), field.value.trim());
                 break;
             }
             case 'set-tab': S.set({ tab: el.dataset.tab }); break;
@@ -1003,6 +1096,16 @@
                 }
                 const input = $('#chat-input');
                 if (!input) return;
+                if (S.get().typing) {
+                    if (window.Intent.explicit(input.value.trim())) {
+                        const request = input.value;
+                        input.value = '';
+                        Chat.send(request);
+                        return;
+                    }
+                    if (e.submitter && e.submitter.id === 'send-btn') Chat.stop();
+                    return;
+                }
                 const text = input.value;
                 if (!text.trim()) return;
                 input.value = '';
