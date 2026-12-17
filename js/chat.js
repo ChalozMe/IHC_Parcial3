@@ -41,7 +41,12 @@
     function messageHtml(msg, idx) {
         const stage = Number.isInteger(msg.stage) ? ` data-stage-message="${msg.stage}"` : '';
         if (msg.role === 'user') {
-            return `<div class="bubble user"${stage}>${escapeHtml(msg.text)}</div>`;
+            const editing = S.get().view === 'work' && S.get().editingMessage && S.get().editingMessage.mode === S.get().mode && S.get().editingMessage.index === idx;
+            return `<div class="bubble user ${editing ? 'is-editing' : ''}"${stage}>
+                ${editing ? `<label class="sr-only" for="message-edit-text">Editar tu mensaje</label><textarea id="message-edit-text" rows="4">${escapeHtml(msg.text)}</textarea>
+                    <div class="message-edit-actions"><button type="button" data-action="save-message" data-idx="${idx}">Guardar y actualizar</button><button type="button" data-action="cancel-message">Cancelar</button></div>`
+                    : `<span class="message-user-text">${escapeHtml(msg.text)}</span>${msg.edited ? '<small class="message-edited">Editado</small>' : ''}${S.get().view === 'work' && msg.editable ? `<button type="button" class="message-edit-trigger" data-action="edit-message" data-idx="${idx}" aria-label="Editar este mensaje">Editar</button>` : ''}`}
+            </div>`;
         }
         if (msg.note) {
             return `<div class="mode-note" role="note"${stage}>${I.info(14)}<span>${escapeHtml(msg.text)}</span>${msg.chips && msg.chips.length ? `<span class="chip-row">${msg.chips.map(chipHtml).join('')}</span>` : ''}</div>`;

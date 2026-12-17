@@ -27,7 +27,7 @@
         sideAnswer: null,
         typing: false,
         activeStage: 2,
-        stagePreview: null,
+        editingMessage: null,
         stageByMode: {},
         draftByMode: {},
         messages: clone(D.initialMessages),

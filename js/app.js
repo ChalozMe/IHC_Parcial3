@@ -58,7 +58,7 @@
             const state = index < st.activeStage ? 'is-done' : index === st.activeStage ? 'is-active' : '';
             const available = index <= st.activeStage;
             return `
-                <${available ? `button type="button" data-action="preview-stage" data-stage="${index}" aria-controls="stage-preview" aria-expanded="${st.stagePreview === index}" title="Volver a ${label} para revisar o cambiar"` : 'span'} class="stage ${state}" ${index === st.activeStage ? 'aria-current="step"' : ''} ${available ? `aria-label="Volver a la etapa ${label} para revisar o cambiar"` : ''}>
+                <${available ? `button type="button" data-action="preview-stage" data-stage="${index}" title="Ir al mensaje de ${label}"` : 'span'} class="stage ${state}" ${index === st.activeStage ? 'aria-current="step"' : ''} ${available ? `aria-label="Ir al mensaje de la etapa ${label}"` : ''}>
                     <span class="stage-dot" aria-hidden="true">${index < st.activeStage ? I.check(13) : index + 1}</span>
                     <span>${label}<span class="sr-only">${index < st.activeStage ? ' (hecha)' : index === st.activeStage ? ' (actual)' : ''}</span></span>
                 </${available ? 'button' : 'span'}>
@@ -77,41 +77,11 @@
         `;
     }
 
-    const STAGE_PROMPTS = {
-        writing: ['Quiero cambiar el tipo de texto: ', 'Quiero agregar ideas: ', 'Quiero reorganizar mis ideas: ', 'Quiero mejorar mi borrador: ', 'Quiero ajustar mi versión final: '],
-        errors: ['Quiero revisar mi texto: ', 'Quiero identificar otro error: ', 'Quiero entender esta corrección: ', 'Quiero consultar mi registro de errores', 'Quiero practicar otro error'],
-        lessons: ['Quiero volver a leer este texto: ', 'Quiero cambiar mi idea principal: ', 'Quiero consultar otra palabra: ', 'Quiero analizar esta oración: ', 'Quiero comprobar lo que entendí: ']
-    };
-
-    function stageEditor(st, index) {
-        const p = st.wp || {}, v = st.vocab || {};
-        let label = '', value = '', type = 'text';
-        if (st.mode === 'writing' && index === 0) {
-            label = 'Tipo de texto'; type = 'select'; value = p.type || 'email';
-        } else if (st.mode === 'writing' && (index === 1 || index === 2) && (p.ideas || []).length) {
-            label = 'Tus ideas, una por línea'; value = p.ideas.join('\n');
-        } else if (st.mode === 'writing' && index >= 3 && (st.wr || st.wrDraft)) {
-            label = index === 4 ? 'Tu versión final en inglés' : 'Tu borrador en inglés';
-            value = index === 4 && st.wr ? window.Writing.fixed() : (st.wr && st.wr.text) || st.wrDraft;
-        } else if (st.mode === 'errors' && index === 0 && st.rv && st.rv.text) {
-            label = 'Texto que quieres revisar'; value = st.rv.text;
-        } else if (st.mode === 'lessons' && index === 0 && v.text) {
-            label = 'Texto que quieres comprender'; value = v.text;
-        } else if (st.mode === 'lessons' && index === 1 && (v.ideas || []).length) {
-            label = 'Tus ideas principales, una por línea'; value = v.ideas.map((item) => item.mine).join('\n');
-        } else if (st.mode === 'lessons' && index === 4 && v.summary) {
-            label = 'Tu resumen'; value = v.summary;
-        } else return '';
-        const control = type === 'select'
-            ? `<select id="stage-edit-value"><option value="email" ${value === 'email' ? 'selected' : ''}>Correo formal</option><option value="story" ${value === 'story' ? 'selected' : ''}>Cuento</option><option value="other" ${value === 'other' ? 'selected' : ''}>Otro texto</option></select>`
-            : `<textarea id="stage-edit-value" rows="3">${escapeHtml(value)}</textarea>`;
-        return `<div class="stage-edit"><label for="stage-edit-value">${label}</label>${control}<button type="button" class="stage-btn" data-action="save-stage" data-stage="${index}">Guardar cambio</button></div>`;
-    }
-
     function scrollToStage(index) {
         window.requestAnimationFrame(() => {
-            const matches = $$(`#chat-messages [data-stage-message="${index}"]`);
-            const target = matches[matches.length - 1];
+            const messages = $$('#chat-messages [data-stage-message="' + index + '"]');
+            const target = messages.filter((el) => el.classList.contains('user') && el.querySelector('[data-action="edit-message"]')).pop()
+                || messages[messages.length - 1];
             if (!target) return;
             const scroll = $('#chat-scroll');
             if (scroll) {
@@ -121,39 +91,6 @@
             target.classList.add('stage-message-focus');
             window.setTimeout(() => target.classList.remove('stage-message-focus'), 2400);
         });
-    }
-
-    function renderStagePreview() {
-        const el = $('#stage-preview'); if (!el) return;
-        const st = S.get(), index = st.stagePreview;
-        if (!Number.isInteger(index) || index < 0 || index > st.activeStage) { el.hidden = true; el.innerHTML = ''; return; }
-        const label = D.modes[st.mode].stages[index];
-        const p = st.wp || {}, r = st.rv || {}, v = st.vocab || {};
-        const summaries = {
-            writing: [p.type ? `Tipo definido: ${{ email: 'correo formal', story: 'cuento', other: 'otro texto' }[p.type] || p.type}` : 'Aquí defines el tipo de texto',
-                `${(p.ideas || []).length} ideas guardadas`,
-                (p.ideas || []).length ? `Ideas organizadas: ${(p.ideas || []).length}` : 'Aquí organizas tus ideas',
-                st.wr && st.wr.text ? `Borrador: ${st.wr.text.slice(0, 70)}` : 'Aquí redactas el borrador',
-                st.wr ? 'Tu versión y correcciones siguen guardadas' : 'Aquí preparas la versión final'],
-            errors: [r.text ? `Texto: ${r.text.slice(0, 70)}` : 'Aquí preparas el texto',
-                r.issues ? `${r.issues.length} marcas detectadas` : 'Aquí identificas errores',
-                r.issues ? `${r.issues.filter((x) => x.status !== 'pending').length} decisiones tomadas` : 'Aquí explicas y aplicas correcciones',
-                `${Object.keys(st.errBank || {}).length} tipos en tu registro`,
-                st.errPractice ? 'Hay una práctica guardada' : 'Aquí compruebas lo aprendido'],
-            lessons: [v.text ? `Lectura: ${v.text.slice(0, 70)}` : 'Aquí lees el texto',
-                `${(v.ideas || []).length} ideas escritas`,
-                `${(st.vocabWords || []).length} palabras guardadas`,
-                `${(v.gram || []).length} oraciones analizadas`,
-                v.summary ? `Resumen: ${v.summary.slice(0, 70)}` : 'Aquí compruebas la comprensión']
-        };
-        const summary = summaries[st.mode][index];
-        el.hidden = false;
-        const editor = stageEditor(st, index);
-        const hasMessage = (st.messages[st.mode] || []).some((message) => message.stage === index);
-        el.innerHTML = `<div class="stage-preview-summary"><strong>${escapeHtml(label)}</strong><span>${index === st.activeStage ? 'Etapa actual' : 'Etapa anterior · tu trabajo sigue guardado'}</span><span>${escapeHtml(summary)}</span></div>
-            ${editor || `<p class="stage-preview-tip">${hasMessage ? 'Puedes cambiar esta etapa en el mensaje señalado.' : 'Escribe en el chat qué quieres cambiar de esta etapa.'}</p>`}
-            <div class="stage-preview-actions">${editor ? '' : `<button type="button" class="stage-btn" data-action="edit-stage" data-stage="${index}">Escribir un cambio</button>`}
-            <button type="button" class="stage-btn" data-action="resume-stage">Cerrar</button></div>`;
     }
 
     /* Las 3 subtareas de la Tarea 0 (Causalidad__Cobertura_y_Bugs__Copy_.md) */
@@ -375,7 +312,6 @@
         document.body.classList.toggle('research-mode', detailLevel >= 3);
         renderHeader();
         renderStagebar();
-        renderStagePreview();
         renderGoalStrip();
         renderBranchRibbon();
         renderComposerState();
@@ -754,7 +690,7 @@
             activeStage: D.modes[mode].activeStage,
             stageByMode: Object.assign({}, st.stageByMode, { [mode]: D.modes[mode].activeStage }),
             draftByMode: Object.assign({}, st.draftByMode, { [mode]: '' }),
-            stagePreview: null,
+            editingMessage: null,
             tab: D.modes[mode].tabs[0].id,
             help: 'pista',
             detailsLevel: 0,
@@ -797,7 +733,7 @@
         S.set({
             mode,
             activeStage: Number.isInteger(stageByMode[mode]) ? stageByMode[mode] : m.activeStage,
-            stageByMode, draftByMode, stagePreview: null,
+            stageByMode, draftByMode, editingMessage: null,
             tab: m.tabs[0].id,
             suggestionsOpen: false,
             detailsLevel: 0,
@@ -826,6 +762,55 @@
         else { const input = $('#chat-input'); if (input) input.focus(); }
         Chat.scrollToBottom();
         say(`Modo ${D.modes[mode].label}.`);
+    }
+
+    function applyMessageEdit(index, value) {
+        const st = S.get(), list = st.messages[st.mode], message = list[index];
+        if (!message || !message.editable || st.editingMessage?.mode !== st.mode || st.editingMessage.index !== index) return;
+        const stage = message.stage, previousStage = st.activeStage;
+        message.text = value;
+        message.edited = true;
+        S.set({ editingMessage: null });
+
+        if (st.mode === 'writing' && stage === 0) {
+            const oldType = st.wp && st.wp.type;
+            const insertion = list.length;
+            window.Writing.handle(value);
+            if (list[insertion]?.role === 'user') list.splice(insertion, 1);
+            if (st.wr && st.wp && st.wp.type !== oldType) window.Writing.reviewer.review(st.wr.text, st.wp.type, { original: st.wr.original });
+            else S.get().activeStage = previousStage;
+        } else if (st.mode === 'writing' && stage === 1) {
+            st.wp.ideas = list.filter((m) => m.role === 'user' && m.stage === 1 && m.editable)
+                .flatMap((m) => m.text.split(/\n|;|•/).map((x) => x.trim()).filter(Boolean)).slice(0, 12);
+            list.push({ role: 'ai', stage: 1, label: 'TUTOR IA · PRODUCIR', text: `Actualicé tus ideas. Ahora tienes ${st.wp.ideas.length}.` });
+        } else if (st.mode === 'writing' && stage >= 3) {
+            window.Writing.reviewer.review(value, (st.wp && st.wp.type) || 'other', { original: value });
+        } else if (st.mode === 'errors' && stage === 0) {
+            const text = /^\s*(?:revisa|revisar|corrige|corregir)[^:]{0,40}:\s*([\s\S]+)$/i.exec(value)?.[1] || value;
+            window.Errors.reviewer.review(text, (st.rv && st.rv.genre) || null, { original: text });
+        } else if (st.mode === 'lessons' && stage === 0) {
+            list.forEach((item) => {
+                if (item.dyn === 'reading') {
+                    item.html = window.Vocab.readingHtml(false);
+                    delete item.dyn;
+                }
+            });
+            window.Vocab.action('vocab-new');
+            const insertion = list.length;
+            window.Vocab.handle(value);
+            if (list[insertion]?.role === 'user') list.splice(insertion, 1);
+        } else if (st.mode === 'lessons' && stage === 1) {
+            const ideas = list.filter((m) => m.role === 'user' && m.stage === 1 && m.editable);
+            const ideaIndex = ideas.indexOf(message);
+            if (st.vocab?.ideas[ideaIndex]) st.vocab.ideas[ideaIndex].mine = value;
+            list.push({ role: 'ai', stage: 1, label: 'TUTOR IA · COMPRENDER', text: 'Actualicé tu idea principal. La respuesta anterior se basaba en el texto previo.' });
+        } else if (st.mode === 'lessons' && stage === 4) {
+            if (st.vocab) st.vocab.summary = value;
+            list.push({ role: 'ai', stage: 4, label: 'TUTOR IA · COMPRENDER', text: 'Guardé tu resumen actualizado.' });
+        }
+        S.touch();
+        scrollToStage(stage);
+        say('Mensaje editado y trabajo actualizado.');
     }
 
     /* ---------------- Delegación de eventos ---------------- */
@@ -860,64 +845,21 @@
                 break;
             }
             case 'move-to': moveTo(el.dataset.id, S.get().routeSeed); break;
-            case 'preview-stage': {
-                const index = Number(el.dataset.stage);
-                S.set({ stagePreview: index });
-                scrollToStage(index);
-                const field = $('#stage-edit-value');
+            case 'preview-stage': scrollToStage(Number(el.dataset.stage)); break;
+            case 'edit-message': {
+                const index = Number(el.dataset.idx);
+                const message = st.messages[st.mode][index];
+                if (!message || !message.editable) break;
+                S.set({ editingMessage: { mode: st.mode, index } });
+                const field = $('#message-edit-text');
                 if (field) field.focus();
-                else { const b = $('#stage-preview button'); if (b) b.focus(); }
                 break;
             }
-            case 'resume-stage': { const index = st.stagePreview; S.set({ stagePreview: null }); const b = $(`#stagebar [data-stage="${index}"]`); if (b) b.focus(); break; }
-            case 'save-stage': {
-                const index = Number(el.dataset.stage);
-                const previousStage = st.activeStage;
-                const field = $('#stage-edit-value');
-                if (!field) break;
-                const value = field.value.trim();
-                if (!value) { field.focus(); say('Escribe el contenido antes de guardarlo.'); break; }
-                S.set({ stagePreview: null });
-                if (st.mode === 'writing' && index === 0) {
-                    window.Writing.action('writing-type', value);
-                    if (st.wr) window.Writing.reviewer.review(st.wr.text, value, { original: st.wr.original });
-                    else S.get().activeStage = previousStage;
-                } else if (st.mode === 'writing' && (index === 1 || index === 2)) {
-                    st.wp.ideas = value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 12);
-                    if (index === 2) window.Writing.action('writing-organize', '', null);
-                    else st.messages.writing.push({ role: 'ai', label: 'TUTOR IA · PRODUCIR', stage: 1, text: `Guardé ${st.wp.ideas.length} ideas. Puedes organizarlas cuando quieras.` });
-                    S.get().activeStage = previousStage;
-                } else if (st.mode === 'writing' && index >= 3) {
-                    st.messages.writing.push({ role: 'user', stage: index, text: value });
-                    window.Writing.reviewer.review(value, (st.wp && st.wp.type) || 'other', { original: value });
-                } else if (st.mode === 'errors' && index === 0) {
-                    st.messages.errors.push({ role: 'user', stage: 0, text: value });
-                    window.Errors.reviewer.review(value, st.rv.genre, { original: value });
-                } else if (st.mode === 'lessons' && index === 0) {
-                    window.Vocab.action('vocab-new');
-                    window.Vocab.handle(value);
-                } else if (st.mode === 'lessons' && index === 1) {
-                    const lines = value.split('\n').map((x) => x.trim()).filter(Boolean);
-                    st.vocab.ideas = lines.map((mine, i) => Object.assign({}, st.vocab.ideas[i] || { para: i, topic: '', cov: 0, of: 0 }, { mine }));
-                    st.messages.lessons.push({ role: 'ai', label: 'TUTOR IA · COMPRENDER', stage: 1, text: 'Actualicé tus ideas principales.' });
-                } else if (st.mode === 'lessons' && index === 4) {
-                    st.vocab.summary = value;
-                    st.messages.lessons.push({ role: 'ai', label: 'TUTOR IA · COMPRENDER', stage: 4, text: 'Guardé tu resumen actualizado.' });
-                }
-                S.touch();
-                scrollToStage(index);
-                say(`Cambio guardado en ${D.modes[st.mode].stages[index]}.`);
-                break;
-            }
-            case 'edit-stage': {
-                const index = Number(el.dataset.stage);
-                const prompt = STAGE_PROMPTS[st.mode] && STAGE_PROMPTS[st.mode][index];
-                S.set({ stagePreview: null });
-                const input = $('#chat-input');
-                if (input && input.value.trim()) {
-                    input.focus();
-                    say('Tu borrador sigue en el campo. Escribe el cambio que quieres hacer.');
-                } else if (prompt) Chat.fill(prompt);
+            case 'cancel-message': S.set({ editingMessage: null }); break;
+            case 'save-message': {
+                const field = $('#message-edit-text');
+                if (!field || !field.value.trim()) { if (field) field.focus(); say('Escribe el mensaje antes de guardarlo.'); break; }
+                applyMessageEdit(Number(el.dataset.idx), field.value.trim());
                 break;
             }
             case 'set-tab': S.set({ tab: el.dataset.tab }); break;
@@ -969,7 +911,7 @@
                 const saveDrafts = Object.assign({}, st.draftByMode, { [st.mode]: i ? i.value : '' });
                 const saveStages = Object.assign({}, st.stageByMode, { [st.mode]: st.activeStage });
                 S.set({ view: 'home', homeMsgs: [], homeTyping: false, routeSeed: '', historyOpen: false, sheetOpen: false, suggestionsOpen: false,
-                    draftByMode: saveDrafts, stageByMode: saveStages, stagePreview: null });
+                    draftByMode: saveDrafts, stageByMode: saveStages, editingMessage: null });
                 if (i) { i.value = ''; i.focus(); }
                 break;
             }

@@ -177,7 +177,7 @@
     /* ---------- Entrada desde el chat y los botones ---------- */
     function handle(text) {
         const p = st().errPractice; const t = text.trim();
-        msgs().push({ role: 'user', text: t });
+        msgs().push({ role: 'user', text: t, stage: st().activeStage, editable: st().activeStage === 0 });
         const U = window.Tasks.util;
         if (/¿/.test(t) || (/\?/.test(t) && !U.looksEnglish(t))) {
             const other = window.Intent.elsewhere(t, 'errors');
@@ -274,7 +274,7 @@
         });
     }
     /* Llega desde el inicio con el prompt de la persona */
-    function seed(text) { st().errPractice = null; msgs().push({ role: 'user', text }); respond(text, { seed: true }); S.touch(); }
+    function seed(text) { st().errPractice = null; msgs().push({ role: 'user', text, stage: 0, editable: true }); respond(text, { seed: true }); S.touch(); }
     function miss() {
         const p = st().errPractice; const r = p.res[p.i]; r.tries += 1;
         if (r.tries >= 2) { r.shown = true; askWrite(true); } else findCard('Ahí no está el error. Prueba otra palabra.');
