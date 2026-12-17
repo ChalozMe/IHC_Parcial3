@@ -21,7 +21,9 @@
     const tutor = (text, extra) => msgs().push(Object.assign({ role: 'ai', label: LABEL, text, chips: [], replies: true, stage: st().activeStage }, extra || {}));
     const me = (text) => {
         const stage = st().activeStage;
-        const editable = stage === 0 || (stage === 1 && !/organiz|esquema|listo|ya est[aá]/i.test(text)) || (stage >= 3 && U.looksEnglish(text) && U.nWords(text) >= 6);
+        const editable = stage === 0 && (msgs().every((message) => message.role !== 'user') || !!typeFrom(text))
+            || stage === 1 && !/organiz|esquema|listo|ya est[aá]/i.test(text)
+            || stage >= 3 && U.looksEnglish(text) && U.nWords(text) >= 6;
         msgs().push({ role: 'user', text, stage, editable });
     };
     const chip = (text, action, id, icon) => ({ icon: icon || 'arrowRight', text, action, id, kind: 'info' });

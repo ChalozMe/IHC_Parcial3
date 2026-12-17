@@ -80,8 +80,9 @@
     function scrollToStage(index) {
         window.requestAnimationFrame(() => {
             const messages = $$('#chat-messages [data-stage-message="' + index + '"]');
-            const target = messages.filter((el) => el.classList.contains('user') && el.querySelector('[data-action="edit-message"]')).pop()
-                || messages[messages.length - 1];
+            const ownMessages = messages.filter((el) => el.classList.contains('user') && el.querySelector('[data-action="edit-message"]'));
+            const target = index === 0 && S.get().mode === 'writing' ? ownMessages[0] || messages[0]
+                : ownMessages[ownMessages.length - 1] || messages[messages.length - 1];
             if (!target) return;
             const scroll = $('#chat-scroll');
             if (scroll) {
