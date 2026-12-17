@@ -66,7 +66,7 @@
     const OLD_KEYS = ['lingua-ia:v1', 'lingua-ia:v2', 'lingua-ia:v3', 'lingua-ia:v4', 'lingua-ia:v5'];
     const PERSISTED = [
         'vocab', 'vocabWords', 'wr', 'wp', 'rv', 'wDemoAt', 'homeMsgs', 'lastSeed', 'view', 'sessions', 'statuses', 'inspected', 'messages', 'errBank', 'errPractice', 'errRule',
-        'help', 'version', 'mode', 'activeStage', 'stageByMode', 'draftByMode', 'tab', 'branches', 'branch', 'plan', 'criteria',
+        'help', 'version', 'mode', 'activeStage', 'tab', 'branches', 'branch', 'plan', 'criteria',
         'historyMode', 'showTags', 'reduceMotion'
     ];
 

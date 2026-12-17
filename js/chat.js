@@ -39,7 +39,6 @@
     }
 
     function messageHtml(msg, idx) {
-        const stage = Number.isInteger(msg.stage) ? ` data-stage-message="${msg.stage}"` : '';
         if (msg.role === 'user') {
             const editing = S.get().view === 'work' && S.get().editingMessage && S.get().editingMessage.mode === S.get().mode && S.get().editingMessage.index === idx;
             return `<div class="bubble user ${editing ? 'is-editing' : ''}"${stage}>
@@ -51,9 +50,12 @@
         if (msg.note) {
             return `<div class="mode-note" role="note"${stage}>${I.info(14)}<span>${escapeHtml(msg.text)}</span>${msg.chips && msg.chips.length ? `<span class="chip-row">${msg.chips.map(chipHtml).join('')}</span>` : ''}</div>`;
         }
+        if (msg.note) {
+            return `<div class="mode-note" role="note">${I.info(14)}<span>${escapeHtml(msg.text)}</span>${msg.chips && msg.chips.length ? `<span class="chip-row">${msg.chips.map(chipHtml).join('')}</span>` : ''}</div>`;
+        }
         const bar = actionBarHtml(msg, idx);
         return `
-            <div class="bubble ai ${bar ? 'has-actions' : ''} ${msg.error ? 'error' : ''} ${msg.tone === 'ok' ? 'is-ok' : ''}"${stage}>
+            <div class="bubble ai ${bar ? 'has-actions' : ''} ${msg.error ? 'error' : ''} ${msg.tone === 'ok' ? 'is-ok' : ''}">
                 <div class="bubble-label">${msg.error ? I.alert(14) + ' ' : ''}${escapeHtml(msg.label || 'TUTOR IA')}</div>
                 <p>${escapeHtml(msg.text)}</p>
                 ${msg.html ? `<div class="bubble-card">${msg.html}</div>` : ''}
@@ -243,18 +245,8 @@
         send(text) {
             const st = S.get();
             const clean = String(text || '').trim();
-            if (!clean) return;
-            if (st.typing) {
-                if (!window.Intent.explicit(clean)) return;
-                this.stop();
-            }
+            if (!clean || st.typing) return;
             if (st.view === 'home') { window.Start.send(clean); return; }
-            const requested = window.Intent.explicit(clean);
-            if (requested && requested !== st.mode) {
-                st.messages[st.mode].push({ role: 'user', text: clean });
-                window.Start.moveTo(requested, clean);
-                return;
-            }
             if (st.mode === 'errors') { window.Errors.handle(clean); this.scrollToBottom(); return; }
             if (st.mode === 'lessons') { window.Vocab.handle(clean); this.scrollToBottom(); return; }
             window.Writing.handle(clean); this.scrollToBottom();

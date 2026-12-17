@@ -1,0 +1,347 @@
+{
+ "home": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 2,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [],
+  "buttons": 7,
+  "primary": [
+   "Continuar"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:1 h2:3 h3:0 h4:0",
+  "ids": [],
+  "tabs": [],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas · Hoy 19:4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "writing": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 22,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "(hecha)",
+   "(hecha)",
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 28,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:1 h4:1",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tu texto",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   "I am agree → Gramática: Concordancia verbal",
+   "important → Vocabulario: Palabra poco precisa",
+   "I also had to work o → Claridad: Oración demasiado larga",
+   "I want you give me m → Tono: Petición demasiado directa"
+  ],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "conversation": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 20,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "(hecha)",
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 26,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:1 h4:0",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Palabras clave",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "Pregunta 1 de 4 · Entrevista de trabajo"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "lessons": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 16,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "(hecha)",
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 22,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:1 h4:2",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tus palabras",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "0 de 5 palabras guardadas"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "questions": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 13,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 19,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:1 h4:0",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tus dudas",
+    "controls": null,
+    "sel": "true"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "asideTabs": [
+  "Tu texto",
+  "Más apoyo"
+ ],
+ "masApoyo": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [
+   "Resaltar las zonas rev 36x20"
+  ],
+  "under44": 24,
+  "noName": [],
+  "nonButtonActions": [],
+  "truncated": [
+   "(hecha)",
+   "(hecha)",
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 30,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:1 h4:1",
+  "ids": [],
+  "tabs": [
+   {
+    "t": "Tu texto",
+    "controls": null,
+    "sel": "true"
+   },
+   {
+    "t": "Reglas",
+    "controls": null,
+    "sel": "false"
+   }
+  ],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [
+   "I am agree → Gramática: Concordancia verbal",
+   "important → Vocabulario: Palabra poco precisa",
+   "I also had to work o → Claridad: Oración demasiado larga",
+   "I want you give me m → Tono: Petición demasiado directa"
+  ],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": []
+ },
+ "masApoyoText": "Tu texto\nReglas\nHerramientas avanzadas\nTu texto\n\nCorreo · solicitud de prórroga\n\nOriginal\nBorrador\nVersión final\n\nDear Professor Ramos,\n\nI am agree with the course deadline, but I had two exams last week. The deadline is important for my final grade, and I also had to work on a project and I could not finish the essay on time. I want you give me more time.\n\nThank you for your help.\nBest regards\n\nab\nGramática\nab\nVocabulario\nab\nTono\nab\nClaridad\nResaltar lo revisado\n\nColorea las zonas que ya inspeccionaste.\n\nBuscar sinónimos\nExportar resumen\nEl tutor te acompaña paso a paso.\nPuedes abrir “Herrami",
+ "verProceso": "ACOMPAÑAMIENTO GUIADO | Proceso de aprendizaje | Desde aquí puedes ajustar la actividad sin abrir todas las herramientas al mismo tiempo. | Editar plan | Ajustar los pasos de la actividad. | Ver versiones | Comparar versiones sin perder tu trabajo. | Ver mi progreso | Observar lo que ya aprendiste y practicaste.",
+ "modalTrap": "3/12 tabs dentro del modal",
+ "focusReturn": "va a: BUTTON rail-btn",
+ "popover": "Una forma de avanzar | Piensa antes de aceptar. | Lee la pista, intenta explicar el cambio con tus propias palabras y luego decide. | Mostrar explicación",
+ "popoverFocus": "fuera (suggestions-btn)",
+ "sinonimos": "GU ET AL. · SIDE QUERY DE VOCABULARIO | Buscar sinónimos | Elige una alternativa y añádela a tus criterios. La IA comprobará si encaja con el tono formal. | important | relevant | crucial | significant | demanding | agree | accept | concur | be okay with | help | support | assistance | guidance | Cerrar",
+ "exportar": "WAITGPT · EXPORTAR RESUMEN | Exportar resumen | Resumen mock listo para entregar a la profesora. Incluye decisiones, supuestos, ramas y riesgos WoZ. | { |   \"sesion\": \"Redacción asistida\", |   \"consulta\": \"Revisa mi correo para pedir una prórroga. Por ahora solo dame pistas.\", |   \"workflow\": \"proce",
+ "micToast": "Grabando… habla con naturalidad.",
+ "micAfter": "burbujas 1 → 1, aviso: Grabación guardada.",
+ "next": "ENTREVISTADORA IA · CONVERSACIÓN  What are your main strengths for this position?",
+ "lessonDetail": "productive | SIGNIFICADO EN ESTE ARTÍCULO | Significado: que produce buenos resultados | EN EL ARTÍCULO | “Employees can be productive at home.” | OTRO EJEMPLO | “A productive meeting ends with clear decisions.” | Cómo se usa: Se usa para describir a una persona, equipo o actividad que logra buenos ",
+ "questionReply": "TUTOR IA · DUDAS | “Agree” ya es un verbo, así que no lleva “am”: I agree, she agrees. Error típico: “I am agree”. Correcto: “I agree with you”. | Copiar | Regenerar",
+ "tabOrder": [
+  "Inicio",
+  "Nuevo",
+  "Chats",
+  "Ver proceso",
+  "Pista",
+  "Explicación",
+  "Ejemplo",
+  "Reescritura completa",
+  "Usar esta sugerencia",
+  "Mantener mi frase",
+  "Explícamelo de otra fo",
+  "chat-input",
+  "Hablar en vez de escri",
+  "Enviar mensaje",
+  "Tu texto",
+  "Más apoyo",
+  "Original",
+  "Borrador",
+  "Versión final",
+  "Buscar sinónimos",
+  "Exportar resumen",
+  "Conversación",
+  "Temas y configuración ",
+  "Lingua IA: ir al inici",
+  "Conversación",
+  "Lecciones y repaso",
+  "Redacción asistida",
+  "Dudas rápidas",
+  "Ayuda para este paso",
+  "Inicio"
+ ],
+ "v720": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 13,
+  "noName": [
+   "<button class=\"suggestion-btn\" id=\"suggestions-btn\" data-action=\"toggl"
+  ],
+  "nonButtonActions": [],
+  "truncated": [
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 16,
+  "primary": [
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:0 h4:1",
+  "ids": [],
+  "tabs": [],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": [],
+  "scrollX": false,
+  "chatHeight": 148
+ },
+ "v390": {
+  "small": [],
+  "lowContrast": [],
+  "tiny": [],
+  "under44": 15,
+  "noName": [
+   "<button class=\"suggestion-btn\" id=\"suggestions-btn\" data-action=\"toggl"
+  ],
+  "nonButtonActions": [],
+  "truncated": [
+   "(actual)",
+   "Escribe tu mensaje"
+  ],
+  "buttons": 18,
+  "primary": [
+   "Usar esta sugerencia",
+   "Enviar mensaje"
+  ],
+  "imgNoAlt": 0,
+  "headings": "h1:0 h2:0 h3:0 h4:1",
+  "ids": [],
+  "tabs": [],
+  "tabpanels": 0,
+  "tablist": 1,
+  "labelsMissing": [],
+  "hoverOnly": [],
+  "progressTexts": [
+   "0 de 4 correcciones revisadas",
+   "Paso 1 de 4"
+  ],
+  "jargon": [],
+  "overflowRight": [],
+  "scrollX": false,
+  "chatHeight": 519
+ },
+ "errors": []
+}

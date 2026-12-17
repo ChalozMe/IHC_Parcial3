@@ -58,10 +58,10 @@
             const state = index < st.activeStage ? 'is-done' : index === st.activeStage ? 'is-active' : '';
             const available = index <= st.activeStage;
             return `
-                <${available ? `button type="button" data-action="preview-stage" data-stage="${index}" title="Ir al mensaje de ${label}"` : 'span'} class="stage ${state}" ${index === st.activeStage ? 'aria-current="step"' : ''} ${available ? `aria-label="Ir al mensaje de la etapa ${label}"` : ''}>
+                <span class="stage ${state}" ${index === st.activeStage ? 'aria-current="step"' : ''}>
                     <span class="stage-dot" aria-hidden="true">${index < st.activeStage ? I.check(13) : index + 1}</span>
                     <span>${label}<span class="sr-only">${index < st.activeStage ? ' (hecha)' : index === st.activeStage ? ' (actual)' : ''}</span></span>
-                </${available ? 'button' : 'span'}>
+                </span>
                 ${index < mode.stages.length - 1 ? '<span class="stage-line" aria-hidden="true"></span>' : ''}
             `;
         }).join('');
@@ -75,23 +75,6 @@
                 <button class="sheet-toggle" data-action="toggle-sheet" aria-controls="side-panel" aria-expanded="${st.sheetOpen}">${I.layers(14)} Apoyo</button>
             </div>
         `;
-    }
-
-    function scrollToStage(index) {
-        window.requestAnimationFrame(() => {
-            const messages = $$('#chat-messages [data-stage-message="' + index + '"]');
-            const ownMessages = messages.filter((el) => el.classList.contains('user') && el.querySelector('[data-action="edit-message"]'));
-            const target = index === 0 && S.get().mode === 'writing' ? ownMessages[0] || messages[0]
-                : ownMessages[ownMessages.length - 1] || messages[messages.length - 1];
-            if (!target) return;
-            const scroll = $('#chat-scroll');
-            if (scroll) {
-                const top = scroll.scrollTop + target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - (scroll.clientHeight - target.clientHeight) / 2;
-                scroll.scrollTo({ top, behavior: S.get().reduceMotion ? 'auto' : 'smooth' });
-            }
-            target.classList.add('stage-message-focus');
-            window.setTimeout(() => target.classList.remove('stage-message-focus'), 2400);
-        });
     }
 
     /* Las 3 subtareas de la Tarea 0 (Causalidad__Cobertura_y_Bugs__Copy_.md) */
@@ -282,14 +265,14 @@
         const list = S.get().messages[from];
         S.get().routeSeed = text;
         if (busy) {
-            list.push({ role: 'ai', label: 'TUTOR IA', replies: true, text: `Eso es de ${task.name}. Tu trabajo sigue guardado; puedes ir allá con tu pregunta.`, chips: [chipOf(`Ir a ${task.name}`, 'move-to', task.id)] });
+            list.push({ role: 'ai', label: 'TUTOR IA', replies: true, text: `Eso es de ${task.name}. Para no perder lo que estás haciendo, sigo aquí; cuando quieras, vamos allá con tu pregunta.`, chips: [chipOf(`Ir a ${task.name}`, 'route-go', task.id)] });
             return;
         }
         list.push({ role: 'ai', label: 'TUTOR IA', replies: true, text: `Eso es de ${task.name}: me cambio a ese modo con tu pregunta.`, chips: [] });
-        moveTo(task.id, text);
+        adaptTo(task.id, text);
     }
 
-    window.Start = { html: startHtml, send: startSend, adaptTo, handoff, moveTo };
+    window.Start = { html: startHtml, send: startSend, adaptTo, handoff };
 
     function renderAside() {
         const tabs = $('#aside-tabs');
@@ -689,9 +672,6 @@
             historyOpen: false,
             messages: Object.assign({}, st.messages, { [mode]: clone(D.initialMessages[mode]) }),
             activeStage: D.modes[mode].activeStage,
-            stageByMode: Object.assign({}, st.stageByMode, { [mode]: D.modes[mode].activeStage }),
-            draftByMode: Object.assign({}, st.draftByMode, { [mode]: '' }),
-            editingMessage: null,
             tab: D.modes[mode].tabs[0].id,
             help: 'pista',
             detailsLevel: 0,
@@ -907,19 +887,11 @@
                 toast('Datos borrados. Empiezas desde cero.');
                 break;
             }
-            case 'go-home': {
-                const i = $('#chat-input');
-                const saveDrafts = Object.assign({}, st.draftByMode, { [st.mode]: i ? i.value : '' });
-                const saveStages = Object.assign({}, st.stageByMode, { [st.mode]: st.activeStage });
-                S.set({ view: 'home', homeMsgs: [], homeTyping: false, routeSeed: '', historyOpen: false, sheetOpen: false, suggestionsOpen: false,
-                    draftByMode: saveDrafts, stageByMode: saveStages, editingMessage: null });
-                if (i) { i.value = ''; i.focus(); }
-                break;
-            }
+            case 'go-home': S.set({ view: 'home', homeMsgs: [], homeTyping: false, routeSeed: '', historyOpen: false, sheetOpen: false, suggestionsOpen: false }); { const i = $('#chat-input'); if (i) { i.value = ''; i.focus(); } } break;
             case 'continue-session': {
                 // "Continuar" abre exactamente el chat que muestra la tarjeta
                 const active = st.sessions.find((x) => x.active) || st.sessions[0];
-                switchMode(active.mode);
+                if (active.mode !== st.mode) switchMode(active.mode);
                 S.set({ view: 'work', historyMode: active.mode });
                 break;
             }
@@ -1118,6 +1090,10 @@
         if (form) {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
+                if (S.get().typing) {
+                    if (e.submitter && e.submitter.id === 'send-btn') Chat.stop();
+                    return;
+                }
                 const input = $('#chat-input');
                 if (!input) return;
                 if (S.get().typing) {

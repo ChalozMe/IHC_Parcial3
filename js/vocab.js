@@ -34,14 +34,8 @@
     const st = () => S.get();
     const V = () => st().vocab;
     const msgs = () => st().messages.lessons;
-    const tutor = (text, extra) => { msgs().push(Object.assign({ role: 'ai', label: LABEL, text, chips: [], replies: true, stage: st().activeStage }, extra || {})); };
-    const me = (text) => {
-        const v = V(), stage = st().activeStage;
-        const editable = stage === 0 && window.Tasks.util.nWords(text) >= 20 && window.Tasks.util.looksEnglish(text)
-            || stage === 1 && v && v.stage === 'idea'
-            || stage === 4 && v && v.stage === 'summary';
-        msgs().push({ role: 'user', text, stage, editable });
-    };
+    const tutor = (text, extra) => { msgs().push(Object.assign({ role: 'ai', label: LABEL, text, chips: [], replies: true }, extra || {})); };
+    const me = (text) => msgs().push({ role: 'user', text });
     const chip = (text, action, id, icon) => ({ icon: icon || 'arrowRight', text, action, id, kind: 'info' });
     const STAGE = { text: 0, mark: 0, idea: 1, nowords: 2, mean: 2, own: 2, saved: 2, sentence: 2, sense: 2, gram: 3, topic: 4, cloze: 4, summary: 4, end: 4 };
     const go = (stage) => { V().stage = stage; st().activeStage = STAGE[stage]; };

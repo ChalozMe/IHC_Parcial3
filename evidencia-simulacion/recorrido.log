@@ -1,0 +1,18 @@
+Paso 1: carga inicial. Modo activo: Redacción asistida
+Textos visibles <12px (tamaño: cantidad): {"9":1,"10":2,"11":7,"10.5":11,"11.5":10,"9.5":7}
+Paso 2: Tab x14. Elementos sin anillo de foco propio (outline ni box-shadow): 0/14
+   (Chrome suele dibujar un anillo por defecto con outline:auto; se reporta el estilo computado y se revisa la captura)
+   Detalle: [{"el":"Menú: selector de tareas y m","outline":"auto 1px","shadow":"none"},{"el":"Temas y configuración genera","outline":"auto 1px","shadow":"none"},{"el":"Conversación","outline":"auto 1px","shadow":"none"},{"el":"Lecciones y repaso","outline":"auto 1px","shadow":"none"},{"el":"Redacción asistida","outline":"auto 1px","shadow":"none"},{"el":"Dudas rápidas","outline":"auto 1px","shadow":"none"},{"el":"Sugerencias para este paso","outline":"auto 1px","shadow":"none"},{"el":"Planificar","outline":"auto 1px","shadow":"none"},{"el":"Borrador","outline":"auto 1px","shadow":"none"},{"el":"3\nRevisar","outline":"auto 1px","shadow":"none"},{"el":"4\nCerrar","outline":"auto 1px","shadow":"none"},{"el":"Ver proceso","outline":"auto 1px","shadow":"none"},{"el":"Mostrar explicación","outline":"auto 1px","shadow":"none"},{"el":"Usar esta sugerencia","outline":"auto 1px","shadow":"none"}]
+Botones visibles menores a 32px: 16 -> Planificar 80x22 | Borrador 77x22 | 3
+Revisar 69x22 | 4
+Cerrar 63x22 | Ver proceso 78x30 | Mostrar explicación 103x14 | Explícamelo de otra fo 137x14 | Pista 50x28 | Explicación 84x28 | Ejemplo 67x28 | Reescritura completa 136x28 | Más apoyo 67x30 | Original 98x30 | Borrador 98x30 | Versión final 98x30
+Paso 3: recorrí los 4 niveles de ayuda sin errores.
+Paso 4: acepté la primera sugerencia. Texto de estado: no encontrado
+Paso 5: envié mensaje. Indicador "escribiendo": sí. Botón de envío durante espera: "Enviar mensaje" (¿hay Detener?: no)
+   Botones de acción (copiar/regenerar/valorar) bajo la última respuesta de la IA: 1
+Paso 6: recorrí los 4 modos.
+Foco en el campo de texto: {"textareaOutline":"none","boxBorder":"rgb(197, 205, 219)","boxShadow":"rgba(27, 36, 51, 0.043) 0px 4px 14px 0px"}
+Paso 7: interruptor "Reducir movimiento" aria-checked true -> true (¿responde?: no)
+Paso 8: 1024px -> panel lateral: none, pie recientes: none, scroll horizontal: false
+Paso 8: 390px -> panel lateral: none, pie recientes: none, scroll horizontal: false
+Errores/avisos de consola: ninguno

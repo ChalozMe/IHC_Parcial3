@@ -18,14 +18,8 @@
     const st = () => S.get();
     const P = () => st().wp || (st().wp = { type: null, kind: '', ideas: [], step: '' });
     const msgs = () => st().messages.writing;
-    const tutor = (text, extra) => msgs().push(Object.assign({ role: 'ai', label: LABEL, text, chips: [], replies: true, stage: st().activeStage }, extra || {}));
-    const me = (text) => {
-        const stage = st().activeStage;
-        const editable = stage === 0 && (msgs().every((message) => message.role !== 'user') || !!typeFrom(text))
-            || stage === 1 && !/organiz|esquema|listo|ya est[aá]/i.test(text)
-            || stage >= 3 && U.looksEnglish(text) && U.nWords(text) >= 6;
-        msgs().push({ role: 'user', text, stage, editable });
-    };
+    const tutor = (text, extra) => msgs().push(Object.assign({ role: 'ai', label: LABEL, text, chips: [], replies: true }, extra || {}));
+    const me = (text) => msgs().push({ role: 'user', text });
     const chip = (text, action, id, icon) => ({ icon: icon || 'arrowRight', text, action, id, kind: 'info' });
     const setStage = (n) => { st().activeStage = n; };
 
@@ -115,8 +109,6 @@
     function addIdeas(t) {
         const p = P();
         const list = t.split(/\n|;|•|(?:^|\s)-\s|(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿])/).map((x) => x.replace(/^\s*\d+[.)]\s*/, '').trim()).filter((x) => x.length > 2);
-        const last = msgs()[msgs().length - 1];
-        if (last && last.role === 'user' && last.text === t) last.editable = true;
         p.ideas = p.ideas.concat(list).slice(0, 12);
         const miss = p.type === 'story'
             ? [[/qui[eé]n|personaj|ni[nñ][oa]|chic[oa]|girl|boy|man|woman|[A-Z][a-z]+/, 'el personaje'], [/d[oó]nde|lugar|bosque|casa|ciudad|pueblo|escuela|forest|house|town|city|village|school/i, 'el lugar'], [/problema|perd|miedo|encontr|encuentr|robo|descubr|aparece|lost|found|find|problem|afraid|suddenly/i, 'el problema'], [/final|termina|al final|resuelv|end|finally|home/i, 'el final']]

@@ -1,0 +1,16 @@
+Meta (inicio): Tu meta | Enviar un correo claro y cortés a tu profesora | 0 de 4 correcciones revisadas | Siguiente: Concordancia verbal
+Leyenda: ab | Gramática | ab | Vocabulario | ab | Tono | ab | Claridad
+Empujón "intenta primero" visible: 1
+Tras aceptar 1: Tu meta | Enviar un correo claro y cortés a tu profesora | 1 de 4 correcciones revisadas | Siguiente: Palabra poco precisa
+Tras aceptar 2: Tu meta | Enviar un correo claro y cortés a tu profesora | 2 de 4 correcciones revisadas | Siguiente: Petición demasiado directa
+Tras aceptar 3: Tu meta | Enviar un correo claro y cortés a tu profesora | 3 de 4 correcciones revisadas | Siguiente: Oración demasiado larga
+Tras aceptar 4: Tu meta | Enviar un correo claro y cortés a tu profesora | 4 de 4 correcciones revisadas | Todo revisado: copia tu correo o pasa a Cerrar
+Toast visible al aceptar correcciones (debería ser false): false
+Tarjeta final: Tu correo está listo para enviar |  | Aceptaste 4 de 4 correcciones. La petición es clara y el tono es adecuado para una profesora. |  | Copiar correo final | Ir a Cerrar
+Copiar correo final → "I agree" presente: true, "I am agree" ausente: true
+Toast tras copiar: Correo final copiado.
+Tras "Ir a Cerrar", etapa activa: 4 Cerrar
+Toast al valorar (debería ser false): false
+1024px overflowX=false strip=988px @x18
+390px overflowX=false strip=354px @x18
+Consola: sin errores

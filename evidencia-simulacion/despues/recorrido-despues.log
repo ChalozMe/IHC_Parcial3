@@ -1,0 +1,16 @@
+Fuentes <12px: {}
+Botones visibles <32px alto: ["Resaltar las zonas r 20"]
+Foco en botón: {"outline":"solid 2px rgb(15, 118, 110)"}
+Durante espera: aria-label envío = Detener respuesta
+Tras Detener: typing visible=0, mensaje detenido=TUTOR IA · DETENIDO |  | Detuviste la respuesta. Puedes reintentar o escribir otra cosa. |  | Reintentar
+Tras Reintentar: acciones bajo respuesta = Copiar, Regenerar, (icono), (icono)
+Regenerar: burbujas IA antes=2, después=2
+Copiar: portapapeles = "Para una profesora, cambia “I want you to…” por “C"
+Valorar útil: aria-pressed = true
+Modo evaluación: false -> true; tags visibles tras activar = 4
+Reducir movimiento -> body.reduce-motion = true
+1024px: {"panelVisible":"hidden","footer":"flex","toggle":"flex","overX":false}
+1024px hoja abierta: panel visibility=visible
+390px: {"panelVisible":"hidden","footer":"flex","toggle":"flex","overX":false}
+390px hoja abierta: panel visibility=visible
+Consola: sin errores

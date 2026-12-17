@@ -38,14 +38,5 @@
         return r.task && r.task.id !== current ? r.task : null;
     }
 
-    function explicit(text) {
-        const t = String(text || '').trim();
-        if (!/^(?:ahora\s+)?(?:quiero|necesito|vamos\s+a|pasemos\s+a|cambia(?:r)?\s+a|volvamos\s+a|ahora)\b/i.test(t)) return null;
-        if (/\b(?:revisar|corregir)\s+(?:esto|mi texto|el texto|un texto|este texto|ese texto|mi borrador|mi cuento|mi correo|lo que escrib[ií])/i.test(t) || /\bmodo\s+revisar\b/i.test(t)) return 'errors';
-        if (/\b(?:comprender|entender|leer)\s+(?:esto|un texto|el texto|este texto|un art[ií]culo|este art[ií]culo)/i.test(t) || /\bmodo\s+comprender\b/i.test(t)) return 'lessons';
-        if (/\b(?:producir|escribir|redactar)\s+(?:un|mi|el)\s+(?:texto|cuento|correo|ensayo)/i.test(t) || /\bmodo\s+producir\b/i.test(t)) return 'writing';
-        return null;
-    }
-
-    window.Intent = { route, elsewhere, explicit, score };
+    window.Intent = { route, elsewhere, score };
 })();

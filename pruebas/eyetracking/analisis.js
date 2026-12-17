@@ -27,9 +27,9 @@
     /* Parámetros por defecto. La cámara web tiene más ruido que un
        equipo de laboratorio: dispersión de 120 px y 150 ms mínimos. */
     const DEF = {
-        dispersion: 120,     // px: (máx x − mín x) + (máx y − mín y)
-        duracionMin: 150,    // ms
-        huecoMax: 200,       // ms sin datos que cortan una fijación
+        dispersion: 150,     // px: (máx x − mín x) + (máx y − mín y)
+        duracionMin: 200,    // ms
+        huecoMax: 300,       // ms sin datos que cortan una fijación
         margen: 'auto',      // px alrededor de respuestas y marcas; auto = exactitud medida (40–150)
         ventanaAccion: 6000, // ms: una respuesta "responde" a la última acción si aparece dentro de este tiempo
         antesDeAparecer: 300 // ms de mirada que se promedian justo antes de que aparezca una respuesta
@@ -192,7 +192,7 @@
     function margenDe(p, sesion) {
         if (typeof p.margen === 'number') return p.margen;
         const ex = sesion.validacion && sesion.validacion.exactitud;
-        return Math.round(Math.max(40, Math.min(150, num(ex, 60))));
+        return Math.round(Math.max(60, Math.min(150, num(ex, 60))));
     }
 
     // ---------- análisis de una sesión ----------
